@@ -128,10 +128,25 @@ func test_mettre_a_jour_score_duree_couvre_les_seuils_de_difficulte():
 func test_mettre_a_jour_score_ratio_reussite_est_calcule_avec_precision():
 	# Niveau_2 (le dernier de l'enregistrement) : 1 plateau réussi ("D") sur
 	# 1 plateau achevé (le second, "A2", est encore "en cours" et n'est pas
-	# comptabilisé) : ratio = 100%, niveau = 2.
+	# comptabilisé) : ratio = 100%, difficulté du plateau courant = 4.
 	var score_ratio = service.mettre_a_jour_score_ratio_reussite()
 	assert_eq(score_ratio.get("ratio"), 100)
-	assert_eq(score_ratio.get("points"), 1000) # 500 * niveau(2) * ratio(1.0)
+	assert_eq(score_ratio.get("points"), 325)
+
+func test_score_ratio_depend_de_la_difficulte_et_non_du_numero_de_niveau():
+	var niveau = SauvegardeBddJoueursService.enregistrement_campagne_lire_dernier_niveau()
+	niveau["plateaux"] = [
+		{"nom": "A", "difficulte": 1, "statut": "reussi"},
+		{"nom": "B", "difficulte": 1, "statut": "abandonné"},
+		{"nom": "B", "difficulte": 1, "statut": "reussi"}
+	]
+	var score = service.mettre_a_jour_score_ratio_reussite()
+	assert_eq(score.get("ratio"), 67)
+	assert_eq(score.get("points"), 34)
+	niveau["niveau"] = "niveau_99"
+	assert_eq(service.mettre_a_jour_score_ratio_reussite().get("points"), 34)
+	niveau["plateaux"].back()["difficulte"] = 20
+	assert_eq(service.mettre_a_jour_score_ratio_reussite().get("points"), 1912)
 
 func test_mettre_a_jour_score_duree_avec_duree_totale_nulle_ne_rapporte_aucun_point():
 	# Un plateau achevé ("date_fin" non nul) avec "duree" à 0 protège la
@@ -144,6 +159,26 @@ func test_mettre_a_jour_score_duree_avec_duree_totale_nulle_ne_rapporte_aucun_po
 
 	var score_duree = service.mettre_a_jour_score_duree()
 	assert_eq(score_duree.get("points"), 0)
+
+func test_calculer_score_duree_utilise_les_arguments_sans_ecrire_dans_les_sauvegardes():
+	var score_joueur_avant = _score()
+	var score_plateau_avant = _dernier_plateau().get("score", {}).duplicate(true)
+
+	var temps_reference_en_s = service.calculer_temps_reference_duree(9, "CLASSIQUE")
+	var score = service.calculer_score_duree(9, temps_reference_en_s, 15.)
+
+	assert_eq(temps_reference_en_s, 15)
+	assert_eq(score, 900)
+	assert_eq(_score(), score_joueur_avant)
+	assert_eq(_dernier_plateau().get("score", {}), score_plateau_avant)
+
+func test_calculer_score_duree_garde_une_reference_nulle_pour_un_gameplay_inconnu():
+	var reference_qpg = service.calculer_temps_reference_duree(20, "QUI_PERD_GAGNE")
+	var reference_inconnue = service.calculer_temps_reference_duree(20, "AUTRE")
+
+	assert_eq(service.calculer_score_duree(20, reference_qpg, 20.), 2000)
+	assert_eq(reference_inconnue, 0)
+	assert_eq(service.calculer_score_duree(20, reference_inconnue, 20.), 0)
 
 func test_mettre_a_jour_score_pour_victoire_retourne_une_grille_complete():
 	_level_finishes_current_level_as_won()
@@ -345,16 +380,24 @@ func test_passer_met_a_zero_les_points_de_duree_et_de_ratio_dans_le_resultat():
 func test_passer_conserve_les_points_de_niveau_et_niveau_parfait():
 	_preparer_plateau_a_passer()
 	var score = service.mettre_a_jour_score_pour_passer()
-	assert_eq(score.get("niveau").get("points"), 1000)
-	assert_eq(score.get("niveau_parfait").get("points"), 1000)
+	assert_eq(score.get("niveau").get("points"), 300)
+	assert_eq(score.get("niveau_parfait").get("points"), 300)
 	assert_eq(score.get("campagne"), {})
 	assert_false(score.has("bonus_anna"))
+
+func test_passer_le_dernier_plateau_exclut_sa_difficulte_du_score_niveau():
+	_preparer_plateau_a_passer()
+	_dernier_plateau()["statut"] = "passé"
+	var score = service.mettre_a_jour_score_pour_passer()
+	assert_eq(score.get("niveau").get("points"), 100)
+	assert_eq(score.get("niveau_parfait"), {})
+	assert_eq(_score(), 100)
 
 func test_passer_retranche_les_points_de_duree_et_ratio_du_tableau_des_scores():
 	_preparer_plateau_a_passer()
 	var avant = _score()
 	service.mettre_a_jour_score_pour_passer()
-	assert_eq(_score(), avant + 1000 + 1000)
+	assert_eq(_score(), avant + 300 + 300)
 
 func test_passer_met_a_zero_les_scores_du_plateau_en_base():
 	_preparer_plateau_a_passer()
@@ -399,7 +442,7 @@ func test_passer_en_fin_de_campagne_conserve_le_bonus_de_campagne():
 	var points_campagne = roundi(service.FIN_CAMPAGNE * StatsService.campagne_taux_reussite())
 	assert_eq(score.get("campagne").get("type"), "campagne")
 	assert_eq(score.get("campagne").get("points"), points_campagne)
-	assert_eq(_score(), avant + 1000 + 1000 + points_campagne)
+	assert_eq(_score(), avant + 300 + 300 + points_campagne)
 
 func test_passer_avec_bonus_anna_recalcule_le_bonus_sans_duree_ni_ratio():
 	var nom_anna = service.lire_nom_anna_triche()
@@ -409,8 +452,8 @@ func test_passer_avec_bonus_anna_recalcule_le_bonus_sans_duree_ni_ratio():
 	var score = service.mettre_a_jour_score_pour_passer()
 	assert_true(score.has("bonus_anna"))
 	assert_eq(score.get("bonus_anna").get("type"), "bonus_anna")
-	assert_eq(score.get("bonus_anna").get("points"), (1000 + 1000) * 3)
-	assert_eq(_score(nom_anna), avant + 1000 + 1000 + (1000 + 1000) * 3)
+	assert_eq(score.get("bonus_anna").get("points"), (300 + 300) * 3)
+	assert_eq(_score(nom_anna), avant + 300 + 300 + (300 + 300) * 3)
 
 func test_passer_avec_bonus_anna_hors_fin_de_niveau_donne_un_bonus_nul():
 	var nom_anna = service.lire_nom_anna_triche()
@@ -432,21 +475,21 @@ func test_passer_est_idempotent_sur_le_tableau_des_scores_net():
 	service.mettre_a_jour_score_pour_passer()
 	var apres_premier = _score()
 	service.mettre_a_jour_score_pour_passer()
-	assert_eq(_score(), apres_premier + 1000 + 1000)
-	assert_eq(apres_premier, avant + 1000 + 1000)
+	assert_eq(_score(), apres_premier + 300 + 300)
+	assert_eq(apres_premier, avant + 300 + 300)
 
 func test_passer_sans_duree_realisee_ne_retranche_rien_de_trop():
 	_preparer_plateau_a_passer(0.)
 	var avant = _score()
 	var score = service.mettre_a_jour_score_pour_passer()
 	assert_eq(score.get("duree").get("points"), 0)
-	assert_eq(_score(), avant + 1000 + 1000)
+	assert_eq(_score(), avant + 300 + 300)
 
 func test_passer_difficulte_elevee_ne_laisse_aucun_point_de_duree():
 	_preparer_plateau_a_passer(5., 100)
 	var avant = _score()
 	service.mettre_a_jour_score_pour_passer()
-	assert_eq(_score(), avant + 1000 + 1000)
+	assert_eq(_score(), avant + 5100 + 5100)
 
 func test_passer_joueur_absent_du_tableau_des_scores_ne_plante_pas():
 	SauvegardeTableauDesScoresService.liste_des_scores = []
@@ -475,14 +518,14 @@ func test_score_duree_signale_une_difficulte_superieure_a_cent():
 	assert_string_contains(journal.lire_messages(), "Erreur : Difficulté inattendue pour le score !")
 
 func test_score_duree_reference_par_difficulte():
-	var cas = {1: 22, 9: 22, 10: 30, 20: 30, 30: 38, 40: 40, 50: 93, 60: 322, 71: 322, 81: 381, 100: 400}
+	var cas = {0: 15, 1: 15, 9: 15, 10: 15, 20: 20, 30: 25, 40: 30, 50: 40, 60: 45, 71: 115, 81: 160, 100: 180}
 	for difficulte in cas:
 		_set_last_plateau_difficulte(difficulte)
 		assert_eq(service.mettre_a_jour_score_duree().get("reference"), cas[difficulte], "difficulté %d" % difficulte)
 
 func test_score_duree_reference_qui_perd_gagne_par_difficulte():
 	_dernier_plateau()["gameplay"] = "QUI_PERD_GAGNE"
-	var cas = {1: 37, 20: 37, 21: 40, 29: 40, 30: 42, 60: 60, 100: 100}
+	var cas = {1: 20, 20: 20, 21: 25, 29: 25, 30: 25, 60: 40, 100: 70}
 	for difficulte in cas:
 		_set_last_plateau_difficulte(difficulte)
 		assert_eq(service.mettre_a_jour_score_duree().get("reference"), cas[difficulte], "difficulté %d" % difficulte)
@@ -491,7 +534,7 @@ func test_score_duree_points_exacts():
 	_preparer_plateau_a_passer(18., 4)
 	var avant = _score()
 	var score = service.mettre_a_jour_score_duree()
-	assert_eq(score.get("points"), roundi(100 * 4 * 22. / 18.))
+	assert_eq(score.get("points"), roundi(100 * 4 * 15. / 18.))
 	assert_eq(_score(), avant + score.get("points"))
 	assert_eq(_dernier_plateau().get("score").get("duree"), score.get("points"))
 
@@ -501,17 +544,31 @@ func test_score_ratio_reussite_est_enregistre_dans_le_plateau_et_le_tableau():
 	assert_eq(_score(), avant + score.get("points"))
 	assert_eq(_dernier_plateau().get("score").get("ratio_reussite"), score.get("points"))
 
-func test_score_niveau_points_egaux_a_500_fois_la_longueur():
+func test_score_niveau_points_egaux_a_50_fois_la_difficulte_cumulee():
 	_level_finishes_current_level_as_won()
 	var score = service.mettre_a_jour_score_niveau()
 	assert_eq(score.get("longueur"), 2)
-	assert_eq(score.get("points"), 1000)
+	assert_eq(score.get("points"), 300)
+	assert_eq(_score(), 300)
+	assert_eq(SauvegardeBddJoueursService.enregistrement_campagne_lire_score_dernier_niveau(), 300)
+
+func test_score_niveau_ignore_les_abandons_et_les_plateaux_passes():
+	_level_finishes_current_level_as_won()
+	var niveau = SauvegardeBddJoueursService.enregistrement_campagne_lire_dernier_niveau()
+	niveau["plateaux"] = [
+		{"nom": "A", "difficulte": 10, "statut": "abandonné"},
+		{"nom": "A", "difficulte": 10, "statut": "reussi"},
+		{"nom": "B", "difficulte": 20, "statut": "passé"}
+	]
+	var score = service.mettre_a_jour_score_niveau()
+	assert_eq(score.get("points"), 500)
+	assert_eq(service.mettre_a_jour_score_niveau_parfait(), {})
 
 func test_score_niveau_parfait_double_le_score_du_niveau():
 	_preparer_plateau_a_passer()
 	service.mettre_a_jour_score_niveau()
 	var score = service.mettre_a_jour_score_niveau_parfait()
-	assert_eq(score.get("points"), 1000)
+	assert_eq(score.get("points"), 300)
 	assert_eq(score.get("bonus"), "x2")
 
 func test_score_niveau_sans_joueur_retourne_zero_point_et_niveau_parfait_vide():

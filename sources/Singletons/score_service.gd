@@ -4,7 +4,7 @@ const FIN_CAMPAGNE := 500_000
 
 func mettre_a_jour_score_pour_victoire() -> Dictionary:
 	"Calculer le score suite à une victoire (duree, ratio réussites, niveau, campagne)"
-	var score_duree = mettre_a_jour_score_duree() 
+	var score_duree = mettre_a_jour_score_duree()
 	var score_ratio_reussite = mettre_a_jour_score_ratio_reussite()
 	var score_niveau = mettre_a_jour_score_niveau()
 	var score_niveau_parfait = mettre_a_jour_score_niveau_parfait()
@@ -72,26 +72,14 @@ func mettre_a_jour_score_pour_passer() -> Dictionary:
 
 func mettre_a_jour_score_duree() -> Dictionary:
 	"Calculer le score relatif au temps"
+	var nom_joueur = SauvegardeBddJoueursService.lire_nom_joueur()
 	var difficulte = SauvegardeBddJoueursService.enregistrement_campagne_lire_difficulte_plateau()
 	var gameplay = SauvegardeBddJoueursService.enregistrement_campagne_lire_gameplay_plateau()
-	var temps_reference_en_s = 0.
-	if gameplay.to_lower() == "classique":
-		temps_reference_en_s = _classique_temps_reference_par_difficulte(difficulte)
-	elif gameplay.to_lower() == "qui_perd_gagne":
-		temps_reference_en_s = _qui_perd_gagne_temps_reference_par_difficulte(difficulte)
-	else:
-		LogService.log_erreur("Erreur : Gameplay inattendu pour le score ! " + str(gameplay))
-
-	var bonus_duree = 0
-	var nom_joueur = SauvegardeBddJoueursService.lire_nom_joueur()
 	var duree_recommence_en_s = SauvegardeBddJoueursService.enregistrement_campagne_lire_duree_plateau_recommence()
 	var duree_realise_en_s = SauvegardeBddJoueursService.enregistrement_campagne_lire_duree_plateau()
 	var duree_totale_en_s = duree_recommence_en_s + duree_realise_en_s
-	# Score sur le ratio du temps référence/joué
-	var ratio_temps = 0.
-	if duree_totale_en_s:
-		ratio_temps = temps_reference_en_s / duree_totale_en_s
-	bonus_duree = roundi(100 * difficulte * ratio_temps)
+	var temps_reference_en_s = calculer_temps_reference_duree(difficulte, gameplay)
+	var bonus_duree = calculer_score_duree(difficulte, temps_reference_en_s, duree_totale_en_s)
 	SauvegardeBddJoueursService.enregistrement_campagne_modifier_score_duree_plateau(bonus_duree)
 	SauvegardeTableauDesScoresService.incrementer_score_joueur(nom_joueur, bonus_duree)
 	return {'type':'duree',
@@ -100,34 +88,52 @@ func mettre_a_jour_score_duree() -> Dictionary:
 			'realise': duree_realise_en_s,
 			'points': bonus_duree}
 
+func calculer_temps_reference_duree(difficulte: int, gameplay: String) -> float:
+	"Retourne le temps de référence selon le gameplay et la difficulté."
+	if gameplay.to_lower() == "classique":
+		return _classique_temps_reference_par_difficulte(difficulte)
+	if gameplay.to_lower() == "qui_perd_gagne":
+		return _qui_perd_gagne_temps_reference_par_difficulte(difficulte)
+	LogService.log_erreur("Erreur : Gameplay inattendu pour le score ! " + str(gameplay))
+	return 0.
+
+func calculer_score_duree(difficulte: int, temps_reference_en_s: float, duree_totale_en_s: float) -> int:
+	"Calcule les points de durée à partir des arguments fournis."
+	var bonus_duree = 0
+	if duree_totale_en_s:
+		bonus_duree = roundi(100 * difficulte * temps_reference_en_s / duree_totale_en_s)
+	return bonus_duree
+
 func _classique_temps_reference_par_difficulte(difficulte: int) -> int:
 	var temps_reference_par_difficulte = {
-		9 : 22.,
-		23 : 30.,
-		34 : 38.,
-		40 : 40.,
-		50 : 93.,
-		59 : 124.,
-		72 : 322.,
-		78 : 352.,
-		90 : 381.,
-		95 : 393.,
-		100 : 400.
+		10 : 15.,
+		20 : 20.,
+		30 : 25.,
+		40 : 30.,
+		50 : 40.,
+		60 : 45.,
+		65 : 65.,
+		70 : 90.,
+		75 : 115.,
+		80 : 140.,
+		90 : 160.,
+		95 : 170.,
+		100 : 180.
 		}
 	return _temps_reference_par_difficulte(difficulte, temps_reference_par_difficulte)
 
 func _qui_perd_gagne_temps_reference_par_difficulte(difficulte: int) -> int:
 	var temps_reference_par_difficulte = {
-		20 : 37.,
-		29 : 40.,
-		42 : 42.,
-		52 : 46.,
-		60 : 60.,
-		71 : 80.,
-		79 : 85.,
-		88 : 90.,
-		95 : 95.,
-		100 : 100.
+		20 : 20.,
+		30 : 25.,
+		40 : 30.,
+		50 : 35.,
+		60 : 40.,
+		70 : 45.,
+		80 : 50.,
+		90 : 55.,
+		95 : 60.,
+		100 : 70.
 		}
 	return _temps_reference_par_difficulte(difficulte, temps_reference_par_difficulte)
 
@@ -147,21 +153,29 @@ func _temps_reference_par_difficulte(difficulte: int, temps_reference_par_diffic
 	return temps_reference_en_s
 
 func mettre_a_jour_score_ratio_reussite() -> Dictionary:
-	"Calculer le score relatif au temps"
-	var bonus_ratio_reussite = 0
+	"Calculer le score relatif au ratio de réussite."
 	var nom_joueur = SauvegardeBddJoueursService.lire_nom_joueur()
-	var niveau = SauvegardeBddJoueursService.enregistrement_campagne_lire_valeur_niveau_joueur()
+	var difficulte = SauvegardeBddJoueursService.enregistrement_campagne_lire_difficulte_plateau()
 	var int_ratio_reussite = SauvegardeBddJoueursService.enregistrement_campagne_lire_ratio_reussite_niveau()
-	var ratio_reussite = SauvegardeBddJoueursService.enregistrement_campagne_lire_ratio_reussite_niveau() / 100.
-	bonus_ratio_reussite = roundi(500 * niveau * ratio_reussite)
+	var bonus_ratio_reussite = calculer_score_ratio_reussite(difficulte, int_ratio_reussite)
 	SauvegardeBddJoueursService.enregistrement_campagne_modifier_score_ratio_reussite_plateau(bonus_ratio_reussite)
 	SauvegardeTableauDesScoresService.incrementer_score_joueur(nom_joueur, bonus_ratio_reussite)
 	return {'type':'ratio_reussite',
 			'ratio': int_ratio_reussite,
 			'points': bonus_ratio_reussite}
 
-# TODO : Ceci est l'ancien score d'ascension, est-il encore utile ?
-# TODO : S'il est identique pour tous, il ne présente pas d'interet.
+func calculer_score_ratio_reussite(difficulte: int, ratio_reussite: int) -> int:
+	"Calcule les points de ratio à partir de la difficulté et du pourcentage de réussite."
+	return roundi(50 * difficulte ** 1.35 * (ratio_reussite / 100.))
+
+func calculer_score_niveau(niveau : Dictionary) -> int:
+	"Calcule le score à partir des difficultés des plateaux réussis."
+	var somme_difficultes = 0
+	for plateau in SauvegardeBddJoueursService.enregistrement_campagne_lire_plateaux(niveau):
+		if SauvegardeBddJoueursService.enregistrement_campagne_lire_statut_plateau(plateau) == 'reussi':
+			somme_difficultes += SauvegardeBddJoueursService.enregistrement_campagne_lire_difficulte_plateau_particulier(plateau)
+	return 50 * somme_difficultes
+
 func mettre_a_jour_score_niveau() -> Dictionary:
 	"Calculer le score suite à un niveau achevé"
 	var bonus_niveau = 0
@@ -169,8 +183,8 @@ func mettre_a_jour_score_niveau() -> Dictionary:
 	if not SauvegardeBddJoueursService.enregistrement_campagne_niveau_en_cours():
 		var nom_joueur = SauvegardeBddJoueursService.lire_nom_joueur()
 		niveau_longueur_totale = SauvegardeBddJoueursService.lire_longueur_niveau_courant()
-		# bonus = 500 x longueur du niveau
-		bonus_niveau = roundi(500 * niveau_longueur_totale)
+		var niveau = SauvegardeBddJoueursService.enregistrement_campagne_lire_dernier_niveau()
+		bonus_niveau = calculer_score_niveau(niveau)
 		SauvegardeBddJoueursService.enregistrement_campagne_modifier_score_niveau(bonus_niveau)
 		SauvegardeTableauDesScoresService.incrementer_score_joueur(nom_joueur, bonus_niveau)
 		return {'type':'niveau',
