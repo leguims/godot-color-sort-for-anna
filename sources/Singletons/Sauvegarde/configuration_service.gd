@@ -170,6 +170,7 @@ func _V1_0_X___V1_0_5(version_courante_disque : String) -> void:
 	if int(version_courante_disque.split('.')[2]) >= 5:
 		return
 
+	SauvegardeTableauDesScoresService.remise_a_zero()
 	var scores_joueurs := {}
 	for nom_joueur in SauvegardeListeJoueursService.retourner_la_liste_des_joueurs():
 		var fichier_sauvegarde = SauvegardeListeJoueursService.retourner_le_fichier_de_sauvegarde(nom_joueur)
