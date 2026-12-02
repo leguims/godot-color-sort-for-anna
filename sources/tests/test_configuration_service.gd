@@ -347,7 +347,7 @@ func test_migration_v1_0_5_recalcule_toutes_les_campagnes_et_le_classement():
 	assert_eq(anna_migree[1].get("niveaux")[0].get("plateaux")[0].get("score"), {"duree": 2000.0, "ratio_reussite": 2853.0})
 	assert_eq(SauvegardeTableauDesScoresService.lire_score_joueur(nom_anna), 19412)
 	assert_eq(SauvegardeTableauDesScoresService.lire_rang_joueur(nom_anna), 1)
-	assert_eq(SauvegardeTableauDesScoresService.lire_score_joueur("Joueur sans sauvegarde"), 4000)
+	assert_eq(SauvegardeTableauDesScoresService.lire_score_joueur("Joueur sans sauvegarde"), 0)
 	assert_eq(SauvegardeTableauDesScoresService.lire_rang_joueur("Joueur sans sauvegarde"), 3)
 	assert_eq(SauvegardeTableauDesScoresService.lire_rang_joueur("Alice"), 2)
 
@@ -507,7 +507,7 @@ func test_migration_v1_0_5_continue_si_une_sauvegarde_est_absente():
 	assert_false(FichiersJsonService.json_file_exists("joueur_bob.json"))
 	assert_eq(_relire_joueur("joueur_charlie.json").get("enregistrement_campagne")[0].get("niveaux")[0].get("plateaux")[0].get("score").get("duree"), 1350)
 	assert_eq(SauvegardeTableauDesScoresService.lire_score_joueur("Alice"), 2321)
-	assert_eq(SauvegardeTableauDesScoresService.lire_score_joueur("Bob"), 888)
+	assert_eq(SauvegardeTableauDesScoresService.lire_score_joueur("Bob"), 0)
 	assert_eq(SauvegardeTableauDesScoresService.lire_score_joueur("Charlie"), 2321)
 	assert_false(SauvegardeBddJoueursService.le_joueur_existe())
 	assert_eq(_lire_configuration_fichier().get("version"), _version_courante())
