@@ -153,18 +153,20 @@ func _temps_reference_par_difficulte(difficulte: int, temps_reference_par_diffic
 	return temps_reference_en_s
 
 func mettre_a_jour_score_ratio_reussite() -> Dictionary:
-	"Calculer le score relatif au temps"
-	var bonus_ratio_reussite = 0
+	"Calculer le score relatif au ratio de réussite."
 	var nom_joueur = SauvegardeBddJoueursService.lire_nom_joueur()
-	var niveau = SauvegardeBddJoueursService.enregistrement_campagne_lire_valeur_niveau_joueur()
+	var difficulte = SauvegardeBddJoueursService.enregistrement_campagne_lire_difficulte_plateau()
 	var int_ratio_reussite = SauvegardeBddJoueursService.enregistrement_campagne_lire_ratio_reussite_niveau()
-	var ratio_reussite = SauvegardeBddJoueursService.enregistrement_campagne_lire_ratio_reussite_niveau() / 100.
-	bonus_ratio_reussite = roundi(500 * niveau * ratio_reussite)
+	var bonus_ratio_reussite = calculer_score_ratio_reussite(difficulte, int_ratio_reussite)
 	SauvegardeBddJoueursService.enregistrement_campagne_modifier_score_ratio_reussite_plateau(bonus_ratio_reussite)
 	SauvegardeTableauDesScoresService.incrementer_score_joueur(nom_joueur, bonus_ratio_reussite)
 	return {'type':'ratio_reussite',
 			'ratio': int_ratio_reussite,
 			'points': bonus_ratio_reussite}
+
+func calculer_score_ratio_reussite(difficulte: int, ratio_reussite: int) -> int:
+	"Calcule les points de ratio à partir de la difficulté et du pourcentage de réussite."
+	return roundi(50 * difficulte * (ratio_reussite / 100.))
 
 func calculer_score_niveau(niveau : Dictionary) -> int:
 	"Calcule le score à partir des difficultés des plateaux réussis."

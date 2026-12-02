@@ -182,10 +182,17 @@ func _V1_0_X___V1_0_5(version_courante_disque : String) -> void:
 		scores_joueurs[nom_joueur] = 0
 		for campagne in SauvegardeBddJoueursService.enregistrement_campagne_lire_campagnes():
 			for niveau in SauvegardeBddJoueursService.enregistrement_campagne_lire_niveaux(campagne):
+				var nombre_tentatives = 0
+				var nombre_reussites = 0
 				for plateau in SauvegardeBddJoueursService.enregistrement_campagne_lire_plateaux(niveau):
 					var statut = SauvegardeBddJoueursService.enregistrement_campagne_lire_statut_plateau(plateau)
+					nombre_tentatives += 1
 					if statut == "reussi":
+						nombre_reussites += 1
 						var difficulte = SauvegardeBddJoueursService.enregistrement_campagne_lire_difficulte_plateau_particulier(plateau)
+						var ratio = roundi(100. * nombre_reussites / nombre_tentatives)
+						var score_ratio = ScoreService.calculer_score_ratio_reussite(difficulte, ratio)
+						SauvegardeBddJoueursService.enregistrement_campagne_modifier_score_ratio_reussite_plateau_particulier(plateau, score_ratio)
 						var temps_reference = ScoreService.calculer_temps_reference_duree(difficulte, plateau.get("gameplay"))
 						var duree_recommencee = SauvegardeBddJoueursService.enregistrement_campagne_lire_duree_plateau_recommence_pour_plateau(
 							niveau, SauvegardeBddJoueursService.enregistrement_campagne_lire_nom_plateau_particulier(plateau)
