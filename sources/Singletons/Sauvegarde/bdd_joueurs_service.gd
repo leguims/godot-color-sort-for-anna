@@ -829,18 +829,26 @@ func enregistrement_campagne_lire_ratio_reussite_niveau() -> int:
 
 func enregistrement_campagne_modifier_score_niveau(score : int) -> void:
 	var niveau_courant = enregistrement_campagne_lire_dernier_niveau()
-	if niveau_courant:
-		if 'score' not in niveau_courant:
-			niveau_courant['score'] = {}
-		niveau_courant['score']['niveau'] = score
+	enregistrement_campagne_modifier_score_niveau_particulier(niveau_courant, score)
+
+func enregistrement_campagne_modifier_score_niveau_particulier(niveau : Dictionary, score : int) -> void:
+	"Modifie le score du niveau fourni et enregistre la sauvegarde."
+	if niveau:
+		if 'score' not in niveau:
+			niveau['score'] = {}
+		niveau['score']['niveau'] = score
 		_enregistrer_sauvegarde_joueur()
 
 func enregistrement_campagne_modifier_score_niveau_parfait(score : int) -> void:
 	var niveau_courant = enregistrement_campagne_lire_dernier_niveau()
-	if niveau_courant:
-		if 'score' not in niveau_courant:
-			niveau_courant['score'] = {}
-		niveau_courant['score']['niveau_parfait'] = score
+	enregistrement_campagne_modifier_score_niveau_parfait_particulier(niveau_courant, score)
+
+func enregistrement_campagne_modifier_score_niveau_parfait_particulier(niveau : Dictionary, score : int) -> void:
+	"Modifie le bonus parfait du niveau fourni et enregistre la sauvegarde."
+	if niveau:
+		if 'score' not in niveau:
+			niveau['score'] = {}
+		niveau['score']['niveau_parfait'] = score
 		_enregistrer_sauvegarde_joueur()
 
 func enregistrement_campagne_lire_score_dernier_niveau() -> int:

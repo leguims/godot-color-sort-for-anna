@@ -194,6 +194,11 @@ func _V1_0_X___V1_0_5(version_courante_disque : String) -> void:
 							difficulte, temps_reference, duree_recommencee + plateau.get("duree")
 						)
 						SauvegardeBddJoueursService.enregistrement_campagne_modifier_score_duree_plateau_particulier(plateau, points)
+				if niveau.get("date_fin") and niveau.get("score", {}).has("niveau"):
+					var score_niveau = ScoreService.calculer_score_niveau(niveau)
+					SauvegardeBddJoueursService.enregistrement_campagne_modifier_score_niveau_particulier(niveau, score_niveau)
+					if niveau.get("score", {}).has("niveau_parfait"):
+						SauvegardeBddJoueursService.enregistrement_campagne_modifier_score_niveau_parfait_particulier(niveau, score_niveau)
 			score_total = SauvegardeBddJoueursService.enregistrement_campagne_lire_score_total_campagne(campagne)
 
 			if nom_joueur.to_lower() == ScoreService.lire_nom_anna_triche().to_lower():

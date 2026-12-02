@@ -166,8 +166,14 @@ func mettre_a_jour_score_ratio_reussite() -> Dictionary:
 			'ratio': int_ratio_reussite,
 			'points': bonus_ratio_reussite}
 
-# TODO : Ceci est l'ancien score d'ascension, est-il encore utile ?
-# TODO : S'il est identique pour tous, il ne présente pas d'interet.
+func calculer_score_niveau(niveau : Dictionary) -> int:
+	"Calcule le score à partir des difficultés des plateaux réussis."
+	var somme_difficultes = 0
+	for plateau in SauvegardeBddJoueursService.enregistrement_campagne_lire_plateaux(niveau):
+		if SauvegardeBddJoueursService.enregistrement_campagne_lire_statut_plateau(plateau) == 'reussi':
+			somme_difficultes += SauvegardeBddJoueursService.enregistrement_campagne_lire_difficulte_plateau_particulier(plateau)
+	return 50 * somme_difficultes
+
 func mettre_a_jour_score_niveau() -> Dictionary:
 	"Calculer le score suite à un niveau achevé"
 	var bonus_niveau = 0
@@ -175,8 +181,8 @@ func mettre_a_jour_score_niveau() -> Dictionary:
 	if not SauvegardeBddJoueursService.enregistrement_campagne_niveau_en_cours():
 		var nom_joueur = SauvegardeBddJoueursService.lire_nom_joueur()
 		niveau_longueur_totale = SauvegardeBddJoueursService.lire_longueur_niveau_courant()
-		# bonus = 500 x longueur du niveau
-		bonus_niveau = roundi(500 * niveau_longueur_totale)
+		var niveau = SauvegardeBddJoueursService.enregistrement_campagne_lire_dernier_niveau()
+		bonus_niveau = calculer_score_niveau(niveau)
 		SauvegardeBddJoueursService.enregistrement_campagne_modifier_score_niveau(bonus_niveau)
 		SauvegardeTableauDesScoresService.incrementer_score_joueur(nom_joueur, bonus_niveau)
 		return {'type':'niveau',

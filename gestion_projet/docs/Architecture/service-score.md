@@ -25,6 +25,7 @@ Calculateur de score. Il convertit le déroulement d’une partie en score explo
 - Évalue le score de durée
 - Retourne le temps de référence et calcule le score de durée à partir des données fournies sans lire ni modifier les sauvegardes. Lors d’un passage, le score calculé est ensuite annulé pour conserver zéro point de durée et de ratio.
 - Évalue le score de ratio de réussite
+- Calcule le score de niveau en multipliant par 50 la somme des difficultés des plateaux réussis ; le bonus de niveau parfait ajoute à nouveau ce score.
 - Applique le bonus Anna
 
 ## Points de vigilance

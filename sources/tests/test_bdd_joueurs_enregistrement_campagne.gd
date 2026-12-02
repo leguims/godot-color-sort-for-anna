@@ -930,6 +930,15 @@ func test_lire_les_scores_d_un_niveau_precedent():
 	assert_eq(singleton.enregistrement_campagne_lire_score_niveau(niveau_1), 300)
 	assert_eq(singleton.enregistrement_campagne_lire_score_niveau_parfait(niveau_1), 400)
 
+func test_modifier_les_scores_d_un_niveau_precedent_les_enregistre():
+	_charger_campagne_en_cours()
+	var niveau = singleton.enregistrement_campagne_lire_niveau("campagne_a", "niveau_1")
+	singleton.enregistrement_campagne_modifier_score_niveau_particulier(niveau, 1800)
+	singleton.enregistrement_campagne_modifier_score_niveau_parfait_particulier(niveau, 1800)
+	var niveaux = _derniere_campagne_relue()["niveaux"]
+	assert_eq(niveaux[0]["score"], {"niveau": 1800.0, "niveau_parfait": 1800.0})
+	assert_eq(niveaux[1]["score"], {})
+
 func test_modifier_score_niveau_cree_la_cle_score_si_absente():
 	_charger_campagne_en_cours()
 	singleton.enregistrement_campagne_lire_dernier_niveau().erase("score")

@@ -369,6 +369,51 @@ func test_migration_v1_0_5_classement_a_zero_pour_une_derniere_campagne_vide():
 	assert_eq(_relire_joueur("joueur_alice.json")["enregistrement_campagne"][0]["niveaux"][0]["plateaux"][0]["score"]["duree"], 1350)
 	assert_eq(SauvegardeTableauDesScoresService.lire_score_joueur("Alice"), 0)
 
+func test_migration_v1_0_5_recalcule_les_scores_de_niveau_et_le_bonus_anna():
+	var nom_anna = ScoreService.lire_nom_anna_triche()
+	var sauvegarde = SauvegardeBddJoueursService.sauvegarde_vierge(nom_anna)
+	sauvegarde["enregistrement_campagne"] = [
+		{"campagne": "ancienne", "niveaux": [{
+			"niveau": "niveau_1", "date_fin": 100, "score": {"niveau": 999, "niveau_parfait": 999},
+			"plateaux": [
+				{"nom": "A", "gameplay": "CLASSIQUE", "difficulte": 10, "duree": 10, "statut": "reussi", "score": {}},
+				{"nom": "B", "gameplay": "CLASSIQUE", "difficulte": 4, "duree": 10, "statut": "reussi", "score": {}}
+			]
+		}]},
+		{"campagne": "derniere", "niveaux": [
+			{
+				"niveau": "niveau_1", "date_fin": 200, "score": {"niveau": 999},
+				"plateaux": [
+					{"nom": "C", "gameplay": "CLASSIQUE", "difficulte": 8, "duree": 2, "statut": "abandonné", "score": {}},
+					{"nom": "C", "gameplay": "CLASSIQUE", "difficulte": 8, "duree": 10, "statut": "reussi", "score": {"ratio_reussite": 90}},
+					{"nom": "D", "gameplay": "CLASSIQUE", "difficulte": 20, "duree": 10, "statut": "passé", "score": {"duree": 0, "ratio_reussite": 0}}
+				]
+			},
+			{
+				"niveau": "niveau_2", "date_fin": 300, "score": {"niveau": 0, "niveau_parfait": 0},
+				"plateaux": [
+					{"nom": "F", "gameplay": "CLASSIQUE", "difficulte": 5, "duree": 10, "statut": "reussi", "score": {}}
+				]
+			},
+			{
+				"niveau": "niveau_3", "date_fin": 0, "score": {},
+				"plateaux": [
+					{"nom": "E", "gameplay": "CLASSIQUE", "difficulte": 3, "duree": 10, "statut": "reussi", "score": {"ratio_reussite": 10}}
+				]
+			}
+		]}
+	]
+	_declarer_joueurs([{"nom": nom_anna, "fichier": "joueur_anna.json", "score": 999, "contenu": sauvegarde}])
+	_creer_service_sans_nettoyage(_configuration_disque("V1.0.4"))
+
+	var campagnes = _relire_joueur("joueur_anna.json")["enregistrement_campagne"]
+	assert_eq(campagnes[0]["niveaux"][0]["score"], {"niveau": 700.0, "niveau_parfait": 700.0})
+	assert_eq(campagnes[1]["niveaux"][0]["score"], {"niveau": 400.0})
+	assert_eq(campagnes[1]["niveaux"][1]["score"], {"niveau": 250.0, "niveau_parfait": 250.0})
+	assert_eq(campagnes[1]["niveaux"][2]["score"], {})
+	assert_eq(campagnes[1]["niveaux"][0]["plateaux"][2]["score"], {"duree": 0.0, "ratio_reussite": 0.0})
+	assert_eq(SauvegardeTableauDesScoresService.lire_score_joueur(nom_anna), 12800)
+
 func test_migration_v1_0_5_continue_si_une_sauvegarde_est_absente():
 	var sauvegarde_alice = SauvegardeBddJoueursService.sauvegarde_vierge("Alice")
 	sauvegarde_alice["enregistrement_campagne"] = [
