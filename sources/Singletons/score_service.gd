@@ -166,7 +166,7 @@ func mettre_a_jour_score_ratio_reussite() -> Dictionary:
 
 func calculer_score_ratio_reussite(difficulte: int, ratio_reussite: int) -> int:
 	"Calcule les points de ratio à partir de la difficulté et du pourcentage de réussite."
-	return roundi(50 * difficulte * (ratio_reussite / 100.))
+	return roundi(50 * difficulte ** 1.35 * (ratio_reussite / 100.))
 
 func calculer_score_niveau(niveau : Dictionary) -> int:
 	"Calcule le score à partir des difficultés des plateaux réussis."

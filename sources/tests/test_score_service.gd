@@ -131,7 +131,7 @@ func test_mettre_a_jour_score_ratio_reussite_est_calcule_avec_precision():
 	# comptabilisé) : ratio = 100%, difficulté du plateau courant = 4.
 	var score_ratio = service.mettre_a_jour_score_ratio_reussite()
 	assert_eq(score_ratio.get("ratio"), 100)
-	assert_eq(score_ratio.get("points"), 200)
+	assert_eq(score_ratio.get("points"), 325)
 
 func test_score_ratio_depend_de_la_difficulte_et_non_du_numero_de_niveau():
 	var niveau = SauvegardeBddJoueursService.enregistrement_campagne_lire_dernier_niveau()
@@ -146,7 +146,7 @@ func test_score_ratio_depend_de_la_difficulte_et_non_du_numero_de_niveau():
 	niveau["niveau"] = "niveau_99"
 	assert_eq(service.mettre_a_jour_score_ratio_reussite().get("points"), 34)
 	niveau["plateaux"].back()["difficulte"] = 20
-	assert_eq(service.mettre_a_jour_score_ratio_reussite().get("points"), 670)
+	assert_eq(service.mettre_a_jour_score_ratio_reussite().get("points"), 1912)
 
 func test_mettre_a_jour_score_duree_avec_duree_totale_nulle_ne_rapporte_aucun_point():
 	# Un plateau achevé ("date_fin" non nul) avec "duree" à 0 protège la
