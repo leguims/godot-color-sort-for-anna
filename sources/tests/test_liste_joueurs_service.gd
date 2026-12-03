@@ -157,7 +157,7 @@ func test_supprimer_un_joueur_retourne_false_si_le_joueur_ne_peut_pas_etre_suppr
 	])
 	FichiersJsonService.write_json_file("test_liste_joueurs_00.json", {"nom": "Alice"})
 
-	assert_false(service.supprimer_un_joueur("Bob", "test_liste_joueurs_00.json"))
+	assert_false(service.supprimer_le_joueur("Bob"))
 	assert_true(service.le_joueur_existe("Alice"))
 	assert_true(FichiersJsonService.json_file_exists("test_liste_joueurs_00.json"))
 
@@ -168,7 +168,7 @@ func test_supprimer_un_joueur_supprime_aussi_le_fichier_de_sauvegarde_du_joueur(
 	FichiersJsonService.write_json_file("test_liste_joueurs_00.json", {"nom": "Alice"})
 
 	assert_true(FichiersJsonService.json_file_exists("test_liste_joueurs_00.json"))
-	assert_true(service.supprimer_un_joueur("Alice", "test_liste_joueurs_00.json"))
+	assert_true(service.supprimer_le_joueur("Alice"))
 	assert_false(service.le_joueur_existe("Alice"))
 	assert_false(FichiersJsonService.json_file_exists("test_liste_joueurs_00.json"))
 

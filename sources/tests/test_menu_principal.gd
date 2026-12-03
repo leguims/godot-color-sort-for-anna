@@ -1,6 +1,7 @@
 extends GutTest
 
 const SCENE_MENU = preload("res://Scenes/MenuPrincipal/menu_principal.tscn")
+const SCENE_SCORES = preload("res://Scenes/MenuPrincipal/Scores/scores.tscn")
 const RACINE_TEST := "tests/test_menu_principal"
 const LIGNES := "LowerFlow/CenterConfiguration/Configuration/Lignes/"
 const ZONE_JOUEURS := "LowerFlow/PlayerSection/PlayerScroll/PlayersCenter/PlayerArea"
@@ -62,13 +63,13 @@ func _menu() -> Control:
 	return menu
 
 func _bouton_joueur(menu: Node, nom: String) -> Button:
-	return menu.player_buttons[nom]
+	return menu.player_buttons[nom].get_node("Campagne/Jouer")
 
 func _noms_affiches(menu: Node) -> Array:
 	var noms := []
-	for bouton in menu.get_node(ZONE_JOUEURS).get_children():
-		if not bouton.is_queued_for_deletion():
-			noms.append(bouton.text.strip_edges())
+	for carte in menu.get_node(ZONE_JOUEURS).get_children():
+		if not carte.is_queued_for_deletion():
+			noms.append(carte.get_node("Campagne/Jouer").text.strip_edges())
 	return noms
 
 func _scene_apres_changement() -> String:
@@ -328,9 +329,116 @@ func test_le_joueur_anna_recoit_un_avatar() -> void:
 	var menu := _menu()
 	menu._show_campaign_players(true)
 
-	assert_eq(_bouton_joueur(menu, ScoreService.lire_nom_anna_triche()).get_child_count(), 1)
-	assert_is(_bouton_joueur(menu, ScoreService.lire_nom_anna_triche()).get_child(0), TextureRect)
-	assert_eq(_bouton_joueur(menu, "Bob").get_child_count(), 0)
+	var avatar_anna: TextureRect = menu.player_buttons[ScoreService.lire_nom_anna_triche()].get_node("Campagne/Avatar")
+	var avatar_bob: TextureRect = menu.player_buttons["Bob"].get_node("Campagne/Avatar")
+	assert_true(avatar_anna.visible)
+	assert_not_null(avatar_anna.texture)
+	assert_false(avatar_bob.visible)
+	assert_null(avatar_bob.texture)
+
+# ------------------------------------------------------------------
+# Suppression d'un joueur
+
+func test_le_dernier_joueur_ne_peut_pas_etre_efface() -> void:
+	_declarer_joueur("Alice", 0, false)
+	FichiersJsonService.write_json_file("liste_des_joueurs.json", SauvegardeListeJoueursService.liste_des_joueurs)
+	SauvegardeTableauDesScoresService.ajouter_un_nouveau_joueur("Alice")
+	var menu := _menu()
+	menu._show_campaign_players(true)
+	var carte: Control = menu.player_buttons["Alice"]
+	var poubelle: Button = carte.get_node("Campagne/Effacer")
+	var liste_initiale: Array = FichiersJsonService.read_json_file("liste_des_joueurs.json")
+	var scores_initiaux: Array = FichiersJsonService.read_json_file("scores.json")
+	var sauvegarde_initiale: Dictionary = FichiersJsonService.read_json_file("joueur_test_0.json")
+
+	assert_null(poubelle.icon)
+	poubelle.emit_signal("pressed")
+	assert_true(carte.get_node("Campagne").visible)
+	assert_false(carte.get_node("Confirmation").visible)
+	menu._on_effacer_joueur_campagne_pressed("Alice")
+
+	assert_eq(_noms_affiches(menu), ["Alice"])
+	assert_eq(SauvegardeListeJoueursService.retourner_la_liste_des_joueurs(), ["Alice"])
+	assert_true(SauvegardeTableauDesScoresService.le_joueur_existe("Alice"))
+	assert_eq(FichiersJsonService.read_json_file("liste_des_joueurs.json"), liste_initiale)
+	assert_eq(FichiersJsonService.read_json_file("scores.json"), scores_initiaux)
+	assert_eq(FichiersJsonService.read_json_file("joueur_test_0.json"), sauvegarde_initiale)
+
+func test_annuler_la_suppression_conserve_les_joueurs_et_leurs_donnees() -> void:
+	_declarer_joueur("Alice", 0, false)
+	_declarer_joueur("Bob", 1, false)
+	FichiersJsonService.write_json_file("liste_des_joueurs.json", SauvegardeListeJoueursService.liste_des_joueurs)
+	SauvegardeTableauDesScoresService.ajouter_un_nouveau_joueur("Alice")
+	SauvegardeTableauDesScoresService.ajouter_un_nouveau_joueur("Bob")
+	var menu := _menu()
+	menu._show_campaign_players(true)
+	var carte: Control = menu.player_buttons["Alice"]
+	var liste_initiale: Array = FichiersJsonService.read_json_file("liste_des_joueurs.json")
+	var scores_initiaux: Array = FichiersJsonService.read_json_file("scores.json")
+	var sauvegarde_alice: Dictionary = FichiersJsonService.read_json_file("joueur_test_0.json")
+	var sauvegarde_bob: Dictionary = FichiersJsonService.read_json_file("joueur_test_1.json")
+
+	assert_not_null(carte.get_node("Campagne/Effacer").icon)
+	assert_not_null(menu.player_buttons["Bob"].get_node("Campagne/Effacer").icon)
+	carte.get_node("Campagne/Effacer").emit_signal("pressed")
+	assert_false(carte.get_node("Campagne").visible)
+	assert_true(carte.get_node("Confirmation").visible)
+	assert_eq(SauvegardeListeJoueursService.retourner_la_liste_des_joueurs(), ["Alice", "Bob"])
+	assert_eq(FichiersJsonService.read_json_file("joueur_test_0.json"), sauvegarde_alice)
+	carte.get_node("Confirmation/Annuler").emit_signal("pressed")
+
+	assert_true(carte.get_node("Campagne").visible)
+	assert_false(carte.get_node("Confirmation").visible)
+	assert_eq(_noms_affiches(menu), ["Alice", "Bob"])
+	assert_eq(FichiersJsonService.read_json_file("liste_des_joueurs.json"), liste_initiale)
+	assert_eq(FichiersJsonService.read_json_file("scores.json"), scores_initiaux)
+	assert_eq(FichiersJsonService.read_json_file("joueur_test_0.json"), sauvegarde_alice)
+	assert_eq(FichiersJsonService.read_json_file("joueur_test_1.json"), sauvegarde_bob)
+
+func test_confirmer_la_suppression_retire_le_joueur_et_preserve_le_dernier() -> void:
+	_declarer_joueur("Alice", 0, false)
+	_declarer_joueur("Bob", 1, false)
+	FichiersJsonService.write_json_file("liste_des_joueurs.json", SauvegardeListeJoueursService.liste_des_joueurs)
+	SauvegardeTableauDesScoresService.ajouter_un_nouveau_joueur("Alice")
+	SauvegardeTableauDesScoresService.ajouter_un_nouveau_joueur("Bob")
+	SauvegardeTableauDesScoresService.modifier_score_joueur("Alice", 100)
+	SauvegardeTableauDesScoresService.modifier_score_joueur("Bob", 50)
+	var sauvegarde_bob: Dictionary = FichiersJsonService.read_json_file("joueur_test_1.json")
+	var menu := _menu()
+	menu._show_campaign_players(true)
+	var carte: Control = menu.player_buttons["Alice"]
+
+	carte.get_node("Campagne/Effacer").emit_signal("pressed")
+	carte.get_node("Confirmation/Confirmer").emit_signal("pressed")
+
+	assert_eq(_noms_affiches(menu), ["Bob"])
+	assert_eq(SauvegardeListeJoueursService.retourner_la_liste_des_joueurs(), ["Bob"])
+	assert_false(FichiersJsonService.json_file_exists("joueur_test_0.json"))
+	assert_eq(FichiersJsonService.read_json_file("joueur_test_1.json"), sauvegarde_bob)
+	var liste_persistante: Array = FichiersJsonService.read_json_file("liste_des_joueurs.json")
+	assert_eq(liste_persistante.size(), 1)
+	assert_eq(liste_persistante[0].get("nom"), "Bob")
+	assert_false(SauvegardeTableauDesScoresService.le_joueur_existe("Alice"))
+	assert_eq(SauvegardeTableauDesScoresService.lire_score_joueur("Bob"), 50)
+	assert_eq(SauvegardeTableauDesScoresService.lire_rang_joueur("Bob"), 1)
+	var scores_persistants: Array = FichiersJsonService.read_json_file("scores.json")
+	assert_eq(scores_persistants.size(), 1)
+	assert_eq(scores_persistants[0].get("nom"), "Bob")
+	assert_eq(int(scores_persistants[0].get("score")), 50)
+	assert_eq(int(scores_persistants[0].get("rang")), 1)
+	var ecran_scores: Control = add_child_autofree(SCENE_SCORES.instantiate())
+	assert_eq(ecran_scores.get_node("ClassementDynamique").get_child(0).get_node("Rang1/Nom").text, "Bob")
+	assert_eq(ecran_scores.get_node("ClassementDynamique").get_child(1).get_node("Rang2/Nom").text, "")
+
+	var derniere_carte: Control = menu.player_buttons["Bob"]
+	assert_null(derniere_carte.get_node("Campagne/Effacer").icon)
+	derniere_carte.get_node("Campagne/Effacer").emit_signal("pressed")
+	assert_false(derniere_carte.get_node("Confirmation").visible)
+	menu._on_effacer_joueur_campagne_pressed("Bob")
+	assert_eq(SauvegardeListeJoueursService.retourner_la_liste_des_joueurs(), ["Bob"])
+	assert_eq(FichiersJsonService.read_json_file("liste_des_joueurs.json"), liste_persistante)
+	assert_eq(FichiersJsonService.read_json_file("joueur_test_1.json"), sauvegarde_bob)
+	assert_eq(FichiersJsonService.read_json_file("scores.json"), scores_persistants)
 
 # ------------------------------------------------------------------
 # Nouveau joueur
