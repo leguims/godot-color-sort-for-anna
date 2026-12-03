@@ -118,6 +118,23 @@ func test_la_vibration_est_visible_hors_web() -> void:
 	assert_true(menu.get_node(LIGNES + "Vibration").visible)
 	assert_true(menu.get_node(LIGNES + "Vibration/Button").visible)
 
+func test_la_vibration_est_cachee_sur_web() -> void:
+	if not OS.has_feature("web"):
+		pending("Spécifique au web")
+		return
+	var vibrations_actives := SauvegardeConfigurationService.vibrations_sont_actives()
+	var menu := _menu()
+
+	assert_false(menu.get_node(LIGNES + "Vibration").visible)
+	assert_false(menu.get_node(LIGNES + "Vibration/Button").is_visible_in_tree())
+	assert_false(menu.get_node(LIGNES + "Vibration/Text").is_visible_in_tree())
+	assert_false(menu.get_node(LIGNES + "Vibration/Icon").is_visible_in_tree())
+	assert_false(menu.get_node(LIGNES + "Vibration/Pill").is_visible_in_tree())
+	assert_false(menu.get_node(LIGNES + "Vibration/Dot").is_visible_in_tree())
+	assert_true(menu.get_node(LIGNES + "Musique").is_visible_in_tree())
+	assert_true(menu.get_node(LIGNES + "EffetsSonores").is_visible_in_tree())
+	assert_eq(SauvegardeConfigurationService.vibrations_sont_actives(), vibrations_actives)
+
 func test_l_icone_effets_sonores_recoit_un_materiau_colorise() -> void:
 	var menu := _menu()
 

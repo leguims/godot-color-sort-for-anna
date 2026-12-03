@@ -33,7 +33,7 @@ func _build_ui() -> void:
 				 SauvegardeConfigurationService.vibrations_sont_actives(),
 				 _on_bouton_vibrations_toggled)
 	if OS.has_feature("web"):
-		vibration.hide()
+		configuration.get_node("Vibration").hide()
 	configuration.get_node("Version").text = SauvegardeConfigurationService.lire_la_version()
 	_show_campaign_players(false)
 
