@@ -8,6 +8,8 @@ const NAVY := Color("0a274d")
 const CREAM := Color("fff8ed")
 const CREAM_BORDER := Color("edc9a5")
 
+const BOUTON_JOUEUR_CAMPAGNE : PackedScene = preload("res://Scenes/MenuPrincipal/carte_joueur_campagne.tscn")
+
 var expanded := false
 var player_buttons: Dictionary = {}
 
@@ -83,55 +85,22 @@ func _reload_players() -> void:
 	for child in $LowerFlow/PlayerSection/PlayerScroll/PlayersCenter/PlayerArea.get_children(): child.queue_free()
 	player_buttons.clear()
 	var names: Array = SauvegardeListeJoueursService.retourner_la_liste_des_joueurs()
+	var interdire_effacer = (len(names) == 1)
 	for nom in names:
-		var joueur := HBoxContainer.new()
-		var effacer := Button.new()
-		effacer.icon = load("res://Art/UI/MenuPrincipal/poubelle.svg")
-		effacer.custom_minimum_size = Vector2(37, 37)
-		effacer.pressed.connect(_on_effacer_joueurs_campagne_pressed.bind(str(nom)))
-		joueur.add_child(effacer)
-		var button := Button.new()
-		button.text = "           " + str(nom)
-		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.custom_minimum_size = Vector2(260,37)
-		button.add_theme_font_size_override("font_size", 17)
-		button.pressed.connect(_on_joueurs_campagne_pressed.bind(str(nom)))
-		joueur.add_child(button)
+		var joueur := BOUTON_JOUEUR_CAMPAGNE.instantiate()
+		joueur.choisir_le_joueur(str(nom))
+		joueur.jouer.connect(_on_joueurs_campagne_pressed)
+		if interdire_effacer:
+			joueur.interdire_effacer()
+		else:
+			joueur.effacer.connect(_on_effacer_joueur_campagne_pressed)
 		$LowerFlow/PlayerSection/PlayerScroll/PlayersCenter/PlayerArea.add_child(joueur)
-
-		_add_player_avatar(button, str(nom))
-		_add_player_theme(button)
-		player_buttons[str(nom)] = button
+		player_buttons[str(nom)] = joueur
 	# Ajuster la hauteur des elements graphiques
 	var min_size_y = minf(maxf(names.size() * 41.0 - 4.0, 37.0), 152.0)
 	$LowerFlow/PlayerSection/PlayerScroll.custom_minimum_size.y = min_size_y
 	$Panneau.set_size(Vector2(425-55, 470 + min_size_y))
 	$PlayersOutline.set_size(Vector2(322, 167 + min_size_y))
-
-func _add_player_avatar(button: Button, player_name: String) -> void:
-	var avatar_path := ""
-	if player_name == ScoreService.lire_nom_anna_triche(): avatar_path = ASSET_DIR + "MenuPrincipal/avatar_anna_32x32.png"
-	if avatar_path.is_empty():
-		return
-	var avatar := TextureRect.new()
-	avatar.texture = load(avatar_path)
-	avatar.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	avatar.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	avatar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UIV3.place(avatar, Rect2(5,3,32,32))
-	button.add_child(avatar)
-
-func _add_player_theme(button: Button) -> void:
-	var background := UIV3.CREAM
-	var foreground := UIV3.NAVY
-	button.add_theme_color_override("font_color", foreground)
-	button.add_theme_color_override("font_hover_color", foreground)
-	button.add_theme_color_override("font_focus_color", foreground)
-	button.add_theme_color_override("font_pressed_color", foreground)
-	button.add_theme_stylebox_override("normal", UIV3.box(background, 12))
-	button.add_theme_stylebox_override("hover", UIV3.box(background, 12))
-	button.add_theme_stylebox_override("focus", UIV3.box(background, 12))
-	button.add_theme_stylebox_override("pressed", UIV3.box(background, 12))
 
 func _add_setting(parent: Control, state: bool, callback: Callable) -> Button:
 	var label = parent.get_node("Text").text
@@ -198,13 +167,18 @@ func _on_joueurs_campagne_pressed(nom_joueur: String) -> void:
 		VibrationService.vibration_click()
 		get_tree().change_scene_to_file("res://Scenes/MenuPrincipal/Campagne/Statistiques/statistiques.tscn")
 
-func _on_effacer_joueurs_campagne_pressed(nom_joueur: String) -> void:
+func _on_effacer_joueur_campagne_pressed(nom_joueur: String) -> void:
 	if not SauvegardeListeJoueursService.le_joueur_existe(nom_joueur):
 		LogService.log_erreur("Erreur : Le nom *" + nom_joueur + "* n'existe pas")
 		return
+	var nb_joueurs = len(SauvegardeListeJoueursService.retourner_la_liste_des_joueurs())
+	if nb_joueurs == 1:
+		LogService.log_erreur("Erreur : Le dernier joueur n'est pas effacable")
+		return
 	# TODO : Demander confirmation avant de supprimer le joueur
-	# SauvegardeListeJoueursService.supprimer_le_joueur(nom_joueur)
-	# _reload_players()
+	SauvegardeListeJoueursService.supprimer_le_joueur(nom_joueur)
+	SauvegardeTableauDesScoresService.supprimer_le_joueur(nom_joueur)
+	_reload_players()
 
 func _on_nouveau_joueur_text_submitted(nom_nouveau_joueur: String):
 	if ScoreService.nouveau_joueur_est_nom_anna_triche(nom_nouveau_joueur):

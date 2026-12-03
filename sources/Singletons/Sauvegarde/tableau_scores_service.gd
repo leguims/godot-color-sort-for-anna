@@ -63,6 +63,19 @@ func ajouter_un_nouveau_joueur(nom_nouveau_joueur : String) -> bool:
 	_mettre_a_jour_les_rangs()
 	return true
 
+func supprimer_le_joueur(nom_joueur : String) -> bool:
+	"""Supprime un joueur s'il existe"""
+	# Vérifie que le nom est libre
+	if not nom_joueur:
+		return false
+	if not le_joueur_existe(nom_joueur):
+		return false
+	# Crée le score et l'enregistre
+	var effacer_joueur = _retourner_le_joueur(nom_joueur)
+	liste_des_scores.erase(effacer_joueur)
+	_mettre_a_jour_les_rangs()
+	return true
+
 func lire_rang_joueur(nom_joueur : String) -> int:
 	var joueur = _retourner_le_joueur(nom_joueur)
 	if joueur:
