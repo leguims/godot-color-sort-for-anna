@@ -29,11 +29,11 @@ func _build_ui() -> void:
 	var sound := _add_setting(configuration.get_node("EffetsSonores"),
 					 SauvegardeConfigurationService.effets_sonores_sont_actifs(),
 					 _on_bouton_effets_sonores_toggled)
-	var vibration := _add_setting(configuration.get_node("Vibration"),
+	_add_setting(configuration.get_node("Vibration"),
 				 SauvegardeConfigurationService.vibrations_sont_actives(),
 				 _on_bouton_vibrations_toggled)
 	if OS.has_feature("web"):
-		vibration.hide()
+		configuration.get_node("Vibration").hide()
 	configuration.get_node("Version").text = SauvegardeConfigurationService.lire_la_version()
 	_show_campaign_players(false)
 
