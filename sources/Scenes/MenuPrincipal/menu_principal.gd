@@ -29,7 +29,7 @@ func _build_ui() -> void:
 	var sound := _add_setting(configuration.get_node("EffetsSonores"),
 					 SauvegardeConfigurationService.effets_sonores_sont_actifs(),
 					 _on_bouton_effets_sonores_toggled)
-	_add_setting(configuration.get_node("Vibration"),
+	var vibration := _add_setting(configuration.get_node("Vibration"),
 				 SauvegardeConfigurationService.vibrations_sont_actives(),
 				 _on_bouton_vibrations_toggled)
 	if OS.has_feature("web"):
