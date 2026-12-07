@@ -92,6 +92,33 @@ func test_accepter_import_cree_un_joueur_avec_toute_la_campagne() -> void:
 	assert_true(service._import_en_attente.is_empty())
 	assert_false(service._import_en_cours)
 
+func test_accepter_import_conserve_la_disquette_deja_en_tete() -> void:
+	var nom_joueur := String.chr(0x1F4BE) + " Joueuse importee"
+	service._import_en_attente = {"joueur": nom_joueur, "campagne": _campagne()}
+	SauvegardeListeJoueursService.liste_des_joueurs = []
+	SauvegardeTableauDesScoresService.liste_des_scores = []
+
+	service.accepter_import()
+
+	assert_eq(SauvegardeListeJoueursService.liste_des_joueurs.size(), 1)
+	assert_true(SauvegardeListeJoueursService.le_joueur_existe(nom_joueur))
+	var chemin: String = SauvegardeListeJoueursService.retourner_le_fichier_de_sauvegarde(nom_joueur)
+	var sauvegarde: Dictionary = FichiersJsonService.read_json_file(chemin)
+	assert_eq(sauvegarde.get("nom"), nom_joueur)
+	assert_eq(sauvegarde.get("enregistrement_campagne", []).size(), 1)
+
+func test_accepter_import_ajoute_la_disquette_absente_en_tete() -> void:
+	var nom_original := "Joueuse " + String.chr(0x1F4BE)
+	var nom_joueur := String.chr(0x1F4BE) + " " + nom_original
+	service._import_en_attente = {"joueur": nom_original, "campagne": _campagne()}
+	SauvegardeListeJoueursService.liste_des_joueurs = []
+	SauvegardeTableauDesScoresService.liste_des_scores = []
+
+	service.accepter_import()
+
+	assert_eq(SauvegardeListeJoueursService.liste_des_joueurs.size(), 1)
+	assert_true(SauvegardeListeJoueursService.le_joueur_existe(nom_joueur))
+
 func test_import_signe_enveloppe_verifie_la_signature_avant_validation() -> void:
 	var api: Node = API_SCRIPT.new()
 	add_child_autofree(api)
