@@ -101,7 +101,9 @@ func accepter_import() -> void:
 
 	# Préfixe pour indiquer l'import
 	# Code unicodes essayés : 0x2913, 0x21A7, 0x2B07, 0x2193, 0x21E9, 0x1F4E5, 0xFE0F, 0x1F4BE
-	var nom_joueur := String.chr(0x1F4BE)+' '+str(_import_en_attente.get("joueur", ""))
+	var nom_joueur := str(_import_en_attente.get("joueur", ""))
+	if not nom_joueur.begins_with(String.chr(0x1F4BE)):
+		nom_joueur = String.chr(0x1F4BE) + " " + nom_joueur
 	var campagne: Dictionary = _import_en_attente.get("campagne", {})
 	if not ProgressionCampagneService.importer_campagne_nouveau_joueur_externe(nom_joueur, campagne) \
 		and not ProgressionCampagneService.importer_campagne_joueur_externe(nom_joueur, campagne):
