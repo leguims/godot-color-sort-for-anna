@@ -30,15 +30,15 @@ func _couleur_fond(couleur : Color) -> void:
 	$Fond.get("theme_override_styles/panel").bg_color = couleur
 
 func _couleur_fond_sombre(couleur : Color) -> void:
-	$Nombre.get("theme_override_styles/panel").bg_color = couleur
-	$Essais.get("theme_override_styles/panel").bg_color = couleur
+	$Reussis.get("theme_override_styles/panel").bg_color = couleur
+	$EssaisReussis.get("theme_override_styles/panel").bg_color = couleur
 	$TempsMoyen.get("theme_override_styles/panel").bg_color = couleur
 	$Reussite.get("theme_override_styles/panel").bg_color = couleur
 
 func _couleur_lisere(couleur : Color) -> void:
 	$Fond.get("theme_override_styles/panel").border_color = couleur
-	$Nombre.get("theme_override_styles/panel").border_color = couleur
-	$Essais.get("theme_override_styles/panel").border_color = couleur
+	$Reussis.get("theme_override_styles/panel").border_color = couleur
+	$EssaisReussis.get("theme_override_styles/panel").border_color = couleur
 	$TempsMoyen.get("theme_override_styles/panel").border_color = couleur
 	$Reussite.get("theme_override_styles/panel").border_color = couleur
 	$Tableau/Interligne1.color = couleur
@@ -46,8 +46,8 @@ func _couleur_lisere(couleur : Color) -> void:
 	$Tableau/Interligne3.color = couleur
 
 func _couleur_texte_sombre(couleur : Color) -> void:
-	$Nombre/Titre.add_theme_color_override("font_color", couleur)
-	$Essais/Titre.add_theme_color_override("font_color", couleur)
+	$Reussis/Titre.add_theme_color_override("font_color", couleur)
+	$EssaisReussis/Titre.add_theme_color_override("font_color", couleur)
 	$TempsMoyen/Titre.add_theme_color_override("font_color", couleur)
 	$Reussite/Titre.add_theme_color_override("font_color", couleur)
 	$Tableau/Entete/col1.add_theme_color_override("font_color", couleur)
@@ -58,10 +58,16 @@ func _couleur_texte_sombre(couleur : Color) -> void:
 	$Tableau/PlusGalere/Titre.add_theme_color_override("font_color", couleur)
 
 func nb_plateaux(valeur : String) -> void:
-	$Nombre/Valeur.text = valeur
+	$Reussis/Valeur.text = valeur
 
 func nb_essais(valeur : String) -> void:
-	$Essais/Valeur.text = valeur
+	$EssaisReussis/Valeur.text = valeur
+
+func nb_passes(valeur : String) -> void:
+	$Passes/Valeur.text = valeur
+
+func nb_essais_passes(valeur : String) -> void:
+	$EssaisPasses/Valeur.text = valeur
 
 func temps_moyen(valeur : String) -> void:
 	$TempsMoyen/Valeur.text = valeur
