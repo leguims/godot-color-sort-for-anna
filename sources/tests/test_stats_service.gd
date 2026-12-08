@@ -902,18 +902,6 @@ func test_plus_lent_compte_les_plateaux_abandonnes_non_resolus():
 	assert_eq(service.classique_plus_lent_infos(), {"temps_en_s": 30.0, "niveau": 1, "difficulte": 2})
 	assert_eq(service.qui_perd_gagne_plus_lent_infos(), {"temps_en_s": 25.0, "niveau": 1, "difficulte": 3})
 
-func test_plus_lent_compte_le_temps_du_plateau_en_cours():
-	var date_debut = Time.get_unix_time_from_system() - 30
-	_definir_niveaux([_niveau("niveau_1", [
-		_plateau("A", "en cours", 1, 4, "CLASSIQUE", date_debut)
-	])])
-	var infos_plateau = service.plateau_le_plus_lent_les_infos()
-	assert_true(infos_plateau.get("temps_en_s") >= 30.0)
-	assert_eq(infos_plateau.get("difficulte"), 4)
-	var infos_gameplay = service.classique_plus_lent_infos()
-	assert_true(infos_gameplay.get("temps_en_s") >= 30.0)
-	assert_eq(infos_gameplay.get("difficulte"), 4)
-
 func test_plateau_plus_galere_premier_ex_aequo_conserve():
 	_definir_niveaux([_niveau("niveau_1", [
 		_plateau("A", "abandonné", 1, 2),
