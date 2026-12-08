@@ -16,9 +16,37 @@ Infos Git:
 - Branche de travail actuelle : main
 
 Infos de conceptions :
-- C:\Users\legui\Documents\Sources\godot\godot-csfa_next\gestion_projet\docs\Architecture
+- `gestion_projet/docs/Architecture/`
 - Testing : GUT
 - Rules: keep logic in scripts, avoid UI in logic, prefer reproducible tests
+
+---
+
+## Tests GUT pour l'agent sur GitHub
+
+- Le projet Godot est dans `sources/` et les tests dans `sources/tests/`.
+- Sur GitHub, choisir l'environnement **Actions** : le workflow `.github/workflows/copilot-setup-steps.yml` installe Godot 4.7.2, GUT 9.7.1 et Share Plugin 6.0 avec GMPShared. Les chemins Windows ci-dessus ne s'appliquent pas à Ubuntu. La préparation ne s'applique pas aux sessions Cloud sandbox.
+- Depuis la racine du dépôt, importer le projet avant les tests et après toute modification nécessitant une réimportation :
+
+```bash
+godot --headless --path sources --editor --import
+```
+
+- Exécuter un fichier ciblé en remplaçant son nom, puis vérifier le nombre de scripts et de tests exécutés :
+
+```bash
+godot --headless --path sources -s res://addons/gut/gut_cmdln.gd -gconfig=res://gut.conf -gselect=test_share_service.gd -gexit -gdisable_colors
+```
+
+- Exécuter toute la suite si la modification le justifie :
+
+```bash
+godot --headless --path sources -s res://addons/gut/gut_cmdln.gd -gconfig=res://gut.conf -gexit -gdisable_colors
+```
+
+- `gut.conf` doit être indiqué explicitement. Avec cette configuration, utiliser `-gselect` pour cibler un fichier : `-gtest` seul n'exclut pas les autres fichiers configurés.
+- Consulter le résumé GUT et le code de sortie ; un code zéro ne suffit pas à prouver que des tests ont été exécutés. Rapporter les tests exécutés, les échecs et les erreurs de préparation ou d'import ; ne pas présenter une vérification impossible ou une suite en échec comme réussie.
+- Les tests manipulent `user://` : utiliser un environnement isolé et ne jamais effacer les sauvegardes réelles. Des différences de casse dans les chemins de ressources peuvent provoquer des échecs sur Linux. Le mode sans affichage ne valide ni le rendu visuel ni les fonctions natives Android.
 
 ---
 
