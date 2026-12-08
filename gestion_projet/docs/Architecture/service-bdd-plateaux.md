@@ -2,7 +2,7 @@
 
 Type : Service de sauvegarde
 
-Fichier principal : `sources/Singletons/Sauvegarde/bdd_plateaux_service.gd`
+Fichier principal : `sources/singletons/sauvegarde/bdd_plateaux_service.gd`
 
 ## Rôle
 

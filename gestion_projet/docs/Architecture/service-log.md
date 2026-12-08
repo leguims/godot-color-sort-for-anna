@@ -2,7 +2,7 @@
 
 Type : Service
 
-Fichier principal : `sources/Singletons/log_service.gd`
+Fichier principal : `sources/singletons/log_service.gd`
 
 ## Rôle
 

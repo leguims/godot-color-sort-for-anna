@@ -2,7 +2,7 @@
 
 Type : Service de sauvegarde
 
-Fichier principal : `sources/Singletons/Sauvegarde/configuration_service.gd`
+Fichier principal : `sources/singletons/sauvegarde/configuration_service.gd`
 
 ## Rôle
 

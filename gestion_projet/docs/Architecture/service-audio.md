@@ -2,7 +2,7 @@
 
 Type : Service
 
-Fichier principal : `sources/Singletons/audio_service.gd`
+Fichier principal : `sources/singletons/audio_service.gd`
 
 ## Rôle
 

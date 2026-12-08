@@ -1,7 +1,7 @@
 ﻿extends GutTest
 
 const RACINE_TEST = "tests/test_configuration_service"
-const SCRIPT_SERVICE = "res://Singletons/Sauvegarde/configuration_service.gd"
+const SCRIPT_SERVICE = "res://singletons/sauvegarde/configuration_service.gd"
 const FICHIER_CONFIGURATION = "configuration_du_jeu.json"
 
 var service

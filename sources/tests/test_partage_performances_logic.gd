@@ -1,7 +1,7 @@
 extends GutTest
 
-const LOGIQUE_PARTAGE = preload("res://Scenes/MenuPrincipal/Campagne/PartagePerformances/partage_performances_logic.gd")
-const API_PARTAGE = preload("res://Scenes/MenuPrincipal/Campagne/PartagePerformances/partage_performances_api.gd")
+const LOGIQUE_PARTAGE = preload("res://scenes/menu_principal/campagne/partage_performances/partage_performances_logic.gd")
+const API_PARTAGE = preload("res://scenes/menu_principal/campagne/partage_performances/partage_performances_api.gd")
 
 var logique: PartagePerformancesLogic
 

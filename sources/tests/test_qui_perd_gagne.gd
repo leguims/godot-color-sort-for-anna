@@ -1,6 +1,6 @@
 extends GutTest
 
-const SCENE_QUI_PERD_GAGNE = preload("res://Scenes/MenuPrincipal/Campagne/GamePlay/QuiPerdGagne/qui_perd_gagne.tscn")
+const SCENE_QUI_PERD_GAGNE = preload("res://scenes/menu_principal/campagne/game_play/qui_perd_gagne/qui_perd_gagne.tscn")
 const RACINE_TEST = "tests/test_qui_perd_gagne"
 
 var sauvegarde_joueur_initiale: Dictionary
@@ -149,7 +149,7 @@ func test_termine_quand_bloque_malgre_de_la_place_libre():
 	var piles := []
 	var decodeur := PlateauDecodeurService.new()
 	for jetons in decodeur.decoder_plateau("A .B "):
-		var pile: Pile = add_child_autofree(load("res://Scenes/MenuPrincipal/Campagne/GamePlay/Plateau/Pile/pile.tscn").instantiate())
+		var pile: Pile = add_child_autofree(load("res://scenes/menu_principal/campagne/game_play/plateau/pile/pile.tscn").instantiate())
 		pile.ajouter_les_jetons(jetons)
 		pile.choisir_reference(piles.size())
 		piles.append(pile)

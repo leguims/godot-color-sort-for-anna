@@ -2,7 +2,7 @@
 
 Type : UI
 
-Fichier principal : `sources/Scenes/MenuPrincipal/Scores/scores.gd`
+Fichier principal : `sources/scenes/menu_principal/scores/scores.gd`
 
 ## Rôle
 

@@ -20,7 +20,7 @@ func before_each():
 	initial_bdd_joueur = SauvegardeBddJoueursService._sauvegarde_joueur.duplicate(true)
 	initial_bdd_fichier = SauvegardeBddJoueursService.fichier_sauvegarde
 	initial_tableau_scores = SauvegardeTableauDesScoresService.liste_des_scores.duplicate(true)
-	service = add_child_autofree(load("res://Singletons/progression_campagne_service.gd").new())
+	service = add_child_autofree(load("res://singletons/progression_campagne_service.gd").new())
 
 	detail_score_received = null
 	fin_niveau_recu = false

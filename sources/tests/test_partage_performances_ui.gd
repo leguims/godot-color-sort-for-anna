@@ -1,6 +1,6 @@
 extends GutTest
 
-const SCENE_PARTAGE = preload("res://Scenes/MenuPrincipal/Campagne/PartagePerformances/partage_performances_ui.tscn")
+const SCENE_PARTAGE = preload("res://scenes/menu_principal/campagne/partage_performances/partage_performances_ui.tscn")
 
 func test_afficher_export_presente_le_joueur_et_la_campagne_complete() -> void:
 	var panneau: PartagePerformancesUI = add_child_autofree(SCENE_PARTAGE.instantiate())

@@ -1,0 +1,124 @@
+[gd_scene format=3 uid="uid://glu81aft3hoh"]
+
+[ext_resource type="Script" uid="uid://bc5ng6gild4ip" path="res://scenes/menu_principal/campagne/partage_performances/partage_performances_ui.gd" id="1_ui"]
+[ext_resource type="Script" uid="uid://3hhig04cjiw" path="res://scenes/menu_principal/campagne/partage_performances/partage_performances_api.gd" id="2_api"]
+[ext_resource type="FontFile" uid="uid://dbs77if6q2gtc" path="res://art/ui/fonts/tex_gyre_adventor/texgyreadventor_bold.otf" id="3_font"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(1, 0.97255, 0.92941, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.99607843, 0.7137255, 0.4509804, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="PanneauPartagePerformances" type="Control" unique_id=1221475505]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_ui")
+
+[node name="Fond" type="ColorRect" parent="." unique_id=1463730584]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.7)
+
+[node name="Panneau" type="PanelContainer" parent="." unique_id=1047661193]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -190.0
+offset_top = -250.0
+offset_right = 190.0
+offset_bottom = 250.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="Contenu" type="VBoxContainer" parent="Panneau" unique_id=2041300295]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Titre" type="Label" parent="Panneau/Contenu" unique_id=81881260]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.0392157, 0.105882, 0.176471, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 22
+text = "Partager ta campagne"
+horizontal_alignment = 1
+
+[node name="NomJoueur" type="Label" parent="Panneau/Contenu" unique_id=407796274]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.0392157, 0.105882, 0.176471, 1)
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="NomCampagne" type="Label" parent="Panneau/Contenu" unique_id=2118866273]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.0392157, 0.105882, 0.176471, 1)
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="InstructionCourriel" type="Label" parent="Panneau/Contenu" unique_id=1008247649]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.0392157, 0.105882, 0.176471, 1)
+text = "Pour envoyer la campagne par courriel :"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="AdresseCourriel" type="Label" parent="Panneau/Contenu" unique_id=16169126]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.0392157, 0.105882, 0.176471, 1)
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="BoutonCopierCourriel" type="Button" parent="Panneau/Contenu" unique_id=1542937797]
+custom_minimum_size = Vector2(280, 48)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 17
+text = "Copier l'adresse courriel"
+
+[node name="Message" type="Label" parent="Panneau/Contenu" unique_id=106254979]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.67451, 0, 0.686275, 1)
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="BoutonPartagerFichier" type="Button" parent="Panneau/Contenu" unique_id=997482125]
+custom_minimum_size = Vector2(280, 48)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 17
+text = "Partager le fichier JSON"
+
+[node name="BoutonRetourStatistiques" type="Button" parent="Panneau/Contenu" unique_id=1779941863]
+custom_minimum_size = Vector2(280, 48)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 18
+text = "Retour aux statistiques"
+
+[node name="PartagePerformancesAPI" type="Node" parent="." unique_id=1604442838]
+script = ExtResource("2_api")
+
+[connection signal="pressed" from="Panneau/Contenu/BoutonCopierCourriel" to="." method="_on_bouton_copier_courriel_pressed"]
+[connection signal="pressed" from="Panneau/Contenu/BoutonPartagerFichier" to="." method="_on_bouton_partager_fichier_pressed"]
+[connection signal="pressed" from="Panneau/Contenu/BoutonRetourStatistiques" to="." method="_on_bouton_retour_statistiques_pressed"]

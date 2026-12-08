@@ -91,7 +91,7 @@ func before_each():
 	_nettoyer_fichiers_utilisateur()
 	_liste_joueurs_initiale = SauvegardeListeJoueursService.liste_des_joueurs.duplicate(true)
 	SauvegardeListeJoueursService.liste_des_joueurs = []
-	singleton = add_child_autofree(load("res://Singletons/Sauvegarde/bdd_joueurs_service.gd").new())
+	singleton = add_child_autofree(load("res://singletons/sauvegarde/bdd_joueurs_service.gd").new())
 	await get_tree().process_frame
 
 func after_each():

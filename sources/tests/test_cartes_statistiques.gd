@@ -1,6 +1,6 @@
 extends GutTest
 
-const DOSSIER := "res://Scenes/MenuPrincipal/Campagne/Statistiques/"
+const DOSSIER := "res://scenes/menu_principal/campagne/statistiques/"
 const SCENE_CARTE_PLATEAU = preload(DOSSIER + "carte_plateau.tscn")
 const SCENE_CARTE_MODE = preload(DOSSIER + "carte_mode.tscn")
 const SCENE_CARTE_CAMPAGNE = preload(DOSSIER + "carte_campagne.tscn")

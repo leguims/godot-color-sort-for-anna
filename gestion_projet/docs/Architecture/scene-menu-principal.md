@@ -2,7 +2,7 @@
 
 Type : Scene
 
-Fichier principal : `sources/Scenes/MenuPrincipal/menu_principal.gd`
+Fichier principal : `sources/scenes/menu_principal/menu_principal.gd`
 
 ## Rôle
 

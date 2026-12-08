@@ -3,7 +3,7 @@ extends GutTest
 var service
 
 func before_each():
-	service = add_child_autofree(load("res://Singletons/log_service.gd").new())
+	service = add_child_autofree(load("res://singletons/log_service.gd").new())
 
 func test_explode_args_sans_argument_retourne_chaine_vide():
 	assert_eq(service.explode_args([]), "")

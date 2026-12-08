@@ -13,7 +13,7 @@ func _creer_service(liste_joueurs = null):
 	_nettoyer_fichiers_utilisateur()
 	if liste_joueurs != null:
 		FichiersJsonService.write_json_file("liste_des_joueurs.json", liste_joueurs)
-	service = add_child_autofree(load("res://Singletons/Sauvegarde/liste_joueurs_service.gd").new())
+	service = add_child_autofree(load("res://singletons/sauvegarde/liste_joueurs_service.gd").new())
 	return service
 
 func _assert_joueur_eq(joueur_actuel : Dictionary, joueur_attendu : Dictionary) -> void:

@@ -1,7 +1,7 @@
 extends GutTest
 
-const SCENE_A_PROPOS = preload("res://Scenes/MenuPrincipal/APropos/a_propos.tscn")
-const SCENE_CARTE_MOTEUR = preload("res://Scenes/MenuPrincipal/APropos/carte_moteur.tscn")
+const SCENE_A_PROPOS = preload("res://scenes/menu_principal/a_propos/a_propos.tscn")
+const SCENE_CARTE_MOTEUR = preload("res://scenes/menu_principal/a_propos/carte_moteur.tscn")
 
 func after_each() -> void:
 	var scene_courante := get_tree().current_scene
@@ -73,7 +73,7 @@ func test_a_propos_retour_charge_le_menu_principal() -> void:
 	ecran.get_node("Retour").emit_signal("pressed")
 	await wait_process_frames(3)
 
-	assert_eq(get_tree().current_scene.scene_file_path, "res://Scenes/MenuPrincipal/menu_principal.tscn")
+	assert_eq(get_tree().current_scene.scene_file_path, "res://scenes/menu_principal/menu_principal.tscn")
 
 func test_carte_moteur_se_charge_comme_controle() -> void:
 	var carte: Control = add_child_autofree(SCENE_CARTE_MOTEUR.instantiate())

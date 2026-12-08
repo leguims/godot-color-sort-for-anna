@@ -1,6 +1,6 @@
 extends GutTest
 
-const DOSSIER := "res://Scenes/MenuPrincipal/Campagne/Statistiques/"
+const DOSSIER := "res://scenes/menu_principal/campagne/statistiques/"
 const SCENE_STATISTIQUES = preload(DOSSIER + "statistiques.tscn")
 const SCENE_CARTE_SCORE = preload(DOSSIER + "carte_score.tscn")
 const SCENE_CARTE_CAMPAGNE = preload(DOSSIER + "carte_campagne.tscn")
@@ -8,7 +8,7 @@ const SCENE_CARTE_NIVEAU = preload(DOSSIER + "carte_niveau.tscn")
 const SCENE_CARTE_MODE = preload(DOSSIER + "carte_mode.tscn")
 const SCENE_CARTE_PLATEAU = preload(DOSSIER + "carte_plateau.tscn")
 const RACINE_TEST := "tests/test_statistiques_ui"
-const ICONES := "res://Art/UI/icons/grades/"
+const ICONES := "res://art/ui/icons/grades/"
 
 class FauxPartage:
 	extends Node
@@ -344,7 +344,7 @@ func test_l_ecran_ne_propose_pas_le_partage_d_une_campagne_deja_partagee() -> vo
 	donnees["enregistrement_campagne"][0]["date_fin"] = 1700003000
 	_activer_joueur(donnees)
 	var api: PartagePerformancesAPI = add_child_autofree(
-		load("res://Scenes/MenuPrincipal/Campagne/PartagePerformances/partage_performances_api.gd").new()
+		load("res://scenes/menu_principal/campagne/partage_performances/partage_performances_api.gd").new()
 	)
 	var empreinte := api._calculer_empreinte_campagne(donnees["enregistrement_campagne"][0])
 	assert_true(SauvegardeBddJoueursService.enregistrement_campagne_marquer_fichier_partage(empreinte))
@@ -580,7 +580,7 @@ func test_retour_ramene_au_menu_de_campagne_tant_que_la_campagne_n_est_pas_termi
 	await wait_process_frames(3)
 
 	assert_not_null(get_tree().current_scene)
-	assert_eq(get_tree().current_scene.scene_file_path, "res://Scenes/MenuPrincipal/Campagne/campagne.tscn")
+	assert_eq(get_tree().current_scene.scene_file_path, "res://scenes/menu_principal/campagne/campagne.tscn")
 
 func test_retour_ramene_au_menu_principal_quand_la_campagne_est_terminee() -> void:
 	var donnees := _donnees_joueur()
@@ -593,4 +593,4 @@ func test_retour_ramene_au_menu_principal_quand_la_campagne_est_terminee() -> vo
 	await wait_process_frames(3)
 
 	assert_not_null(get_tree().current_scene)
-	assert_eq(get_tree().current_scene.scene_file_path, "res://Scenes/MenuPrincipal/menu_principal.tscn")
+	assert_eq(get_tree().current_scene.scene_file_path, "res://scenes/menu_principal/menu_principal.tscn")

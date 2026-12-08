@@ -19,7 +19,7 @@ func _activer_joueur_test():
 func before_each():
 	FichiersJsonService.definir_racine_utilisateur(RACINE_TEST)
 	_nettoyer_fichiers_utilisateur()
-	service = add_child_autofree(load("res://Singletons/stats_service.gd").new())
+	service = add_child_autofree(load("res://singletons/stats_service.gd").new())
 	sauvegarde_joueur_initiale = SauvegardeBddJoueursService._sauvegarde_joueur.duplicate(true)
 	fichier_sauvegarde_initial = SauvegardeBddJoueursService.fichier_sauvegarde
 	configuration_initiale = SauvegardeConfigurationService.configuration_du_jeu.duplicate(true)

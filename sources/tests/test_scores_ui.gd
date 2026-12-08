@@ -1,6 +1,6 @@
 extends GutTest
 
-const SCENE_SCORES = preload("res://Scenes/MenuPrincipal/Scores/scores.tscn")
+const SCENE_SCORES = preload("res://scenes/menu_principal/scores/scores.tscn")
 var espace_insecable := String.chr(0x00A0)
 
 var liste_des_scores_initiale: Array
@@ -124,14 +124,14 @@ func test_chaque_ligne_affiche_la_medaille_de_son_rang() -> void:
 		_joueur("A", 1, 5), _joueur("B", 2, 4), _joueur("C", 3, 3), _joueur("D", 4, 2), _joueur("E", 5, 1)
 	])
 
-	assert_eq(_ligne(ecran, 1).get_node("Medaille").texture.resource_path, "res://Art/UI/Scores/medaille_rang_1_72x88_transparente.png")
+	assert_eq(_ligne(ecran, 1).get_node("Medaille").texture.resource_path, "res://art/ui/scores/medaille_rang_1_72x88_transparente.png")
 	for rang in range(2, 6):
-		assert_eq(_ligne(ecran, rang).get_node("Medaille").texture.resource_path, "res://Art/UI/Scores/medaille_rang_%d_58x58.png" % rang)
+		assert_eq(_ligne(ecran, rang).get_node("Medaille").texture.resource_path, "res://art/ui/scores/medaille_rang_%d_58x58.png" % rang)
 
 func test_un_ex_aequo_reprend_la_medaille_du_rang_partage() -> void:
 	var ecran := _ecran_avec([_joueur("A", 1, 5), _joueur("B", 2, 4), _joueur("C", 2, 4)])
 
-	assert_eq(_ligne(ecran, 3).get_node("Medaille").texture.resource_path, "res://Art/UI/Scores/medaille_rang_2_58x58.png")
+	assert_eq(_ligne(ecran, 3).get_node("Medaille").texture.resource_path, "res://art/ui/scores/medaille_rang_2_58x58.png")
 
 func test_le_premier_est_mis_en_avant_avec_une_police_plus_grande() -> void:
 	var ecran := _ecran_avec([_joueur("A", 1, 5), _joueur("B", 2, 4)])
@@ -152,4 +152,4 @@ func test_retour_charge_le_menu_principal() -> void:
 	await wait_process_frames(3)
 
 	assert_not_null(get_tree().current_scene)
-	assert_eq(get_tree().current_scene.scene_file_path, "res://Scenes/MenuPrincipal/menu_principal.tscn")
+	assert_eq(get_tree().current_scene.scene_file_path, "res://scenes/menu_principal/menu_principal.tscn")

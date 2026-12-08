@@ -2,7 +2,7 @@
 
 Type : UI
 
-Fichier principal : `sources/Scenes/MenuPrincipal/Campagne/MenuCampagne/Statistiques/statistiques.gd`
+Fichier principal : `sources/scenes/menu_principal/campagne/menu_campagne/statistiques/statistiques.gd`
 
 ## Rôle
 

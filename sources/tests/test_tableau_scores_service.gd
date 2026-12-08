@@ -13,7 +13,7 @@ func _creer_service(scores = null):
 	_nettoyer_fichier_scores()
 	if scores != null:
 		FichiersJsonService.write_json_file("scores.json", scores)
-	service = add_child_autofree(load("res://Singletons/Sauvegarde/tableau_scores_service.gd").new())
+	service = add_child_autofree(load("res://singletons/sauvegarde/tableau_scores_service.gd").new())
 	return service
 
 func _assert_score_eq(score_actuel : Dictionary, score_attendu : Dictionary) -> void:

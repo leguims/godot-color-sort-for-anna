@@ -1,0 +1,257 @@
+[gd_scene format=3 uid="uid://bam876b5yqom6"]
+
+[ext_resource type="Script" uid="uid://bvobgf0gavp5h" path="res://scenes/menu_principal/campagne/game_play/classique/menu_plateau_classique_qpg.gd" id="1_cfw72"]
+[ext_resource type="Texture2D" uid="uid://46u7o24484rr" path="res://art/ui/gameplay/classique/background.png" id="2_y18de"]
+[ext_resource type="Texture2D" uid="uid://c1q3i2mxcc4yo" path="res://art/ui/gameplay/classique/base_active.svg" id="3_w50lc"]
+[ext_resource type="Texture2D" uid="uid://bqtrqd0baxmcq" path="res://art/ui/gameplay/classique/button_restart.png" id="3_yobhf"]
+[ext_resource type="FontFile" uid="uid://dbs77if6q2gtc" path="res://art/ui/fonts/tex_gyre_adventor/texgyreadventor_bold.otf" id="4_q8ekg"]
+[ext_resource type="Texture2D" uid="uid://pp36u1brjjyd" path="res://art/ui/gameplay/classique/button_pass.svg" id="4_w50lc"]
+[ext_resource type="FontFile" uid="uid://8pcourumhksh" path="res://art/ui/fonts/tex_gyre_adventor/texgyreadventor_regular.otf" id="5_tolx0"]
+[ext_resource type="Texture2D" uid="uid://d31xefsvrcvjv" path="res://art/ui/gameplay/classique/base_before.svg" id="6_u7xw0"]
+[ext_resource type="Texture2D" uid="uid://f5kdatxkd5br" path="res://art/ui/gameplay/classique/button_home.svg" id="7_q8ekg"]
+[ext_resource type="Texture2D" uid="uid://fnc6uki83sei" path="res://art/ui/gameplay/classique/button_play.svg" id="8_tolx0"]
+[ext_resource type="Texture2D" uid="uid://y0x0sbnscxy4" path="res://art/ui/gameplay/classique/button_stats.svg" id="9_440yi"]
+[ext_resource type="Texture2D" uid="uid://bu0xuqyrl42vy" path="res://art/ui/icons/grades/medaille_bronze_32.png" id="9_s7vys"]
+[ext_resource type="Texture2D" uid="uid://7tmpkaakk8rj" path="res://art/ui/gameplay/classique/button_help.svg" id="13_6g7oi"]
+[ext_resource type="PackedScene" uid="uid://cu668q71moe74" path="res://scenes/menu_principal/campagne/game_play/classique/aide_classique.tscn" id="aide"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_buq2f"]
+
+[node name="MenuPlateauClassique" type="Node" unique_id=561806520]
+script = ExtResource("1_cfw72")
+
+[node name="Fond" type="TextureRect" parent="." unique_id=882050815]
+offset_right = 480.0
+offset_bottom = 720.0
+texture = ExtResource("2_y18de")
+
+[node name="BandeauEnJeu" type="Control" parent="." unique_id=69923787]
+visible = false
+custom_minimum_size = Vector2(480, 80)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="Fond" type="TextureRect" parent="BandeauEnJeu" unique_id=286692750]
+custom_minimum_size = Vector2(480, 130)
+layout_mode = 1
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("3_w50lc")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Gameplay" type="Label" parent="BandeauEnJeu" unique_id=317937162]
+layout_mode = 0
+offset_left = 27.0
+offset_top = 29.0
+offset_right = 187.0
+offset_bottom = 55.0
+theme_override_colors/font_color = Color(0.024, 0.247, 0.471, 1)
+theme_override_fonts/font = ExtResource("4_q8ekg")
+theme_override_font_sizes/font_size = 18
+text = "CLASSIQUE"
+vertical_alignment = 1
+
+[node name="SousTitreGameplay" type="Label" parent="BandeauEnJeu" unique_id=732923019]
+layout_mode = 0
+offset_left = 27.0
+offset_top = 53.0
+offset_right = 192.0
+offset_bottom = 75.0
+theme_override_colors/font_color = Color(0.067, 0.498, 0.502, 1)
+theme_override_fonts/font = ExtResource("5_tolx0")
+theme_override_font_sizes/font_size = 15
+text = "Range tes couleurs"
+vertical_alignment = 1
+
+[node name="Chrono" type="Label" parent="BandeauEnJeu" unique_id=1265229291]
+layout_mode = 0
+offset_left = 299.0
+offset_top = 32.0
+offset_right = 392.0
+offset_bottom = 69.0
+theme_override_colors/font_color = Color(0.023529412, 0.24705882, 0.47058824, 1)
+theme_override_fonts/font = ExtResource("5_tolx0")
+theme_override_font_sizes/font_size = 26
+text = "00:00.0"
+vertical_alignment = 1
+
+[node name="Coups" type="Label" parent="BandeauEnJeu" unique_id=363019818]
+visible = false
+layout_mode = 0
+offset_left = 273.0
+offset_top = 47.0
+offset_right = 407.0
+offset_bottom = 96.0
+theme_override_colors/font_color = Color(0.023529412, 0.24705882, 0.47058824, 1)
+theme_override_fonts/font = ExtResource("5_tolx0")
+theme_override_font_sizes/font_size = 27
+text = "7 Coups"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BoutonRecommencer" type="TextureButton" parent="BandeauEnJeu" unique_id=700081221]
+custom_minimum_size = Vector2(10, 10)
+layout_mode = 0
+offset_left = 202.0
+offset_top = 24.0
+offset_right = 257.0
+offset_bottom = 79.0
+texture_normal = ExtResource("3_yobhf")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="BoutonPasser" type="TextureButton" parent="BandeauEnJeu" unique_id=82343750]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 0
+offset_left = 404.0
+offset_top = 26.0
+offset_right = 457.0
+offset_bottom = 79.0
+texture_normal = ExtResource("4_w50lc")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="BandeauMenu" type="Control" parent="." unique_id=909207870]
+custom_minimum_size = Vector2(480, 80)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="Fond" type="TextureRect" parent="BandeauMenu" unique_id=636689343]
+custom_minimum_size = Vector2(480, 130)
+layout_mode = 1
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("6_u7xw0")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Medaille" type="TextureRect" parent="BandeauMenu" unique_id=845882588]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 0
+offset_left = 103.0
+offset_top = 24.0
+offset_right = 135.0
+offset_bottom = 56.0
+mouse_filter = 2
+texture = ExtResource("9_s7vys")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Joueur" type="Label" parent="BandeauMenu" unique_id=1642082932]
+custom_minimum_size = Vector2(160, 32)
+layout_mode = 0
+offset_left = 138.0
+offset_top = 24.0
+offset_right = 298.0
+offset_bottom = 56.0
+theme_override_colors/font_color = Color(0.024, 0.247, 0.471, 1)
+theme_override_fonts/font = ExtResource("5_tolx0")
+theme_override_font_sizes/font_size = 21
+text = "Anna Damour"
+vertical_alignment = 1
+
+[node name="Niveau" type="Label" parent="BandeauMenu" unique_id=758121492]
+custom_minimum_size = Vector2(90, 20)
+layout_mode = 0
+offset_left = 103.0
+offset_top = 61.0
+offset_right = 193.0
+offset_bottom = 81.0
+theme_override_colors/font_color = Color(0.067, 0.498, 0.502, 1)
+theme_override_fonts/font = ExtResource("4_q8ekg")
+theme_override_font_sizes/font_size = 17
+text = "NIVEAU XX"
+vertical_alignment = 1
+
+[node name="Pourcentage" type="Label" parent="BandeauMenu" unique_id=1217840596]
+custom_minimum_size = Vector2(40, 20)
+layout_mode = 0
+offset_left = 259.0
+offset_top = 59.0
+offset_right = 299.0
+offset_bottom = 79.0
+theme_override_colors/font_color = Color(0.023529412, 0.24705882, 0.47058824, 1)
+theme_override_fonts/font = ExtResource("5_tolx0")
+theme_override_font_sizes/font_size = 14
+text = "100%"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BoutonMenuPrincipal" type="TextureButton" parent="BandeauMenu" unique_id=2080104737]
+custom_minimum_size = Vector2(10, 10)
+layout_mode = 0
+offset_left = 14.0
+offset_top = 20.0
+offset_right = 76.0
+offset_bottom = 82.0
+texture_normal = ExtResource("7_q8ekg")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="BoutonCommencer" type="TextureButton" parent="BandeauMenu" unique_id=249561001]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 0
+offset_left = 311.0
+offset_top = 20.0
+offset_right = 373.0
+offset_bottom = 82.0
+texture_normal = ExtResource("8_tolx0")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="BoutonStatistiques" type="TextureButton" parent="BandeauMenu" unique_id=306885974]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 0
+offset_left = 399.0
+offset_top = 20.0
+offset_right = 461.0
+offset_bottom = 82.0
+texture_normal = ExtResource("9_440yi")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="BoutonAide" type="Button" parent="BandeauMenu" unique_id=1063187098]
+layout_mode = 0
+offset_left = 421.0
+offset_top = 105.0
+offset_right = 466.0
+offset_bottom = 150.0
+tooltip_text = "Afficher l’aide"
+theme_override_font_sizes/font_size = 22
+theme_override_styles/focus = SubResource("StyleBoxEmpty_buq2f")
+text = "?"
+icon = ExtResource("13_6g7oi")
+flat = true
+icon_alignment = 1
+expand_icon = true
+
+[node name="Aide" parent="." unique_id=332185002 instance=ExtResource("aide")]
+visible = false
+
+[node name="SauvegardeDuree" type="Timer" parent="." unique_id=939024609]
+wait_time = 60.0
+one_shot = true
+ignore_time_scale = true
+
+[connection signal="gui_input" from="Fond" to="." method="_on_fond_gui_input"]
+[connection signal="pressed" from="BandeauEnJeu/BoutonRecommencer" to="." method="_on_bouton_recommencer_pressed"]
+[connection signal="pressed" from="BandeauEnJeu/BoutonPasser" to="." method="_on_bouton_passer_pressed"]
+[connection signal="pressed" from="BandeauMenu/BoutonMenuPrincipal" to="." method="_on_bouton_menu_principal_pressed"]
+[connection signal="pressed" from="BandeauMenu/BoutonCommencer" to="." method="_on_bouton_commencer_pressed"]
+[connection signal="pressed" from="BandeauMenu/BoutonStatistiques" to="." method="_on_bouton_statistiques_pressed"]
+[connection signal="pressed" from="BandeauMenu/BoutonAide" to="." method="_on_bouton_aide_pressed"]
+[connection signal="fermee" from="Aide" to="." method="_on_bouton_compris_aide_pressed"]
+[connection signal="timeout" from="SauvegardeDuree" to="." method="_on_sauvegarde_duree_timeout"]

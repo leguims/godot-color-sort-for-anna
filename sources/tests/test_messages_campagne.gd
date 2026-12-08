@@ -1,8 +1,8 @@
 extends GutTest
 
-const SCENE_MESSAGES_CAMPAGNE = preload("res://Scenes/MenuPrincipal/Campagne/MessagesCampagne/messages_campagne.tscn")
+const SCENE_MESSAGES_CAMPAGNE = preload("res://scenes/menu_principal/campagne/messages_campagne/messages_campagne.tscn")
 const RACINE_TEST := "tests/test_messages_campagne"
-const SCENE_STATISTIQUES := "res://Scenes/MenuPrincipal/Campagne/Statistiques/statistiques.tscn"
+const SCENE_STATISTIQUES := "res://scenes/menu_principal/campagne/statistiques/statistiques.tscn"
 
 var sauvegarde_joueur_initiale: Dictionary
 var fichier_sauvegarde_initial: String

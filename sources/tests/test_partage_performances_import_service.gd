@@ -1,6 +1,6 @@
 extends GutTest
 
-const API_SCRIPT := preload("res://Scenes/MenuPrincipal/Campagne/PartagePerformances/partage_performances_api.gd")
+const API_SCRIPT := preload("res://scenes/menu_principal/campagne/partage_performances/partage_performances_api.gd")
 const RACINE_TEST := "tests/test_partage_performances_import_service"
 const DOSSIER_FICHIERS := "user://tests_partage_import"
 
@@ -17,7 +17,7 @@ func before_each() -> void:
 	bdd_joueur_initiale = SauvegardeBddJoueursService._sauvegarde_joueur.duplicate(true)
 	fichier_bdd_initial = SauvegardeBddJoueursService.fichier_sauvegarde
 	scores_initiaux = SauvegardeTableauDesScoresService.liste_des_scores.duplicate(true)
-	service = add_child_autofree(load("res://Singletons/partage_performances_import_service.gd").new())
+	service = add_child_autofree(load("res://singletons/partage_performances_import_service.gd").new())
 
 func after_each() -> void:
 	SauvegardeListeJoueursService.liste_des_joueurs = liste_joueurs_initiale.duplicate(true)

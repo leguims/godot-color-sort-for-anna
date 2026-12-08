@@ -1,6 +1,6 @@
 extends GutTest
 
-const SCENE_CLASSIQUE = preload("res://Scenes/MenuPrincipal/Campagne/GamePlay/Classique/classique.tscn")
+const SCENE_CLASSIQUE = preload("res://scenes/menu_principal/campagne/game_play/classique/classique.tscn")
 const RACINE_TEST = "tests/test_classique"
 
 var sauvegarde_joueur_initiale: Dictionary

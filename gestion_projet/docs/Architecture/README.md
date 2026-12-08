@@ -1,6 +1,6 @@
 # Architecture du projet
 
-Ce document résume les grandes familles de scripts et le rôle de chacun, sans se baser uniquement sur les commentaires. Il a été vérifié sur les fichiers réels du projet dans `sources/Scenes` et `sources/Singletons`.
+Ce document résume les grandes familles de scripts et le rôle de chacun, sans se baser uniquement sur les commentaires. Il a été vérifié sur les fichiers réels du projet dans `sources/scenes` et `sources/singletons`.
 
 ## Vue d'ensemble rapide
 

@@ -2,7 +2,7 @@
 
 Type : Scene
 
-Fichier principal : `sources/Scenes/MenuPrincipal/Campagne/Plateau/Pile/pile.gd`
+Fichier principal : `sources/scenes/menu_principal/campagne/plateau/pile/pile.gd`
 
 ## Rôle
 

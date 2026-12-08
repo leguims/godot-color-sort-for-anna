@@ -2,7 +2,7 @@
 
 Type : Service
 
-Fichier principal : `sources/Singletons/vibration_service.gd`
+Fichier principal : `sources/singletons/vibration_service.gd`
 
 ## Rôle
 
