@@ -892,6 +892,16 @@ func test_plateau_plus_lent_retient_le_temps_avant_la_difficulte():
 	])])
 	assert_eq(service.plateau_le_plus_lent_les_infos(), {"temps_en_s": 11.0, "niveau": 1, "difficulte": 5})
 
+func test_plus_lent_compte_les_plateaux_abandonnes_non_resolus():
+	_definir_niveaux([_niveau("niveau_1", [
+		_plateau("A", "abandonné", 10, 2, "CLASSIQUE"),
+		_plateau("A", "abandonné", 20, 2, "CLASSIQUE"),
+		_plateau("B", "abandonné", 25, 3, "QUI_PERD_GAGNE")
+	])])
+	assert_eq(service.plateau_le_plus_lent_les_infos(), {"temps_en_s": 30.0, "niveau": 1, "difficulte": 2})
+	assert_eq(service.classique_plus_lent_infos(), {"temps_en_s": 30.0, "niveau": 1, "difficulte": 2})
+	assert_eq(service.qui_perd_gagne_plus_lent_infos(), {"temps_en_s": 25.0, "niveau": 1, "difficulte": 3})
+
 func test_plateau_plus_galere_premier_ex_aequo_conserve():
 	_definir_niveaux([_niveau("niveau_1", [
 		_plateau("A", "abandonné", 1, 2),

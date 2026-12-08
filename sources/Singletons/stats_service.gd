@@ -617,7 +617,7 @@ func plateau_le_plus_lent_les_infos() -> Dictionary:
 					var duree_en_s = plateau.get("duree", 0)
 					temps_plateau_en_s += duree_en_s
 					var status = SauvegardeBddJoueursService.enregistrement_campagne_lire_statut_plateau(plateau)
-					if status == 'reussi':
+					if status != 'passé':
 						var difficulte = roundi(plateau.get("difficulte", 0))
 						if temps_plateau_en_s >= plus_lent_temps or plus_lent_temps == -1.:
 							if temps_plateau_en_s > plus_lent_temps or plus_lent_temps == -1.:
@@ -867,7 +867,7 @@ func gameplay_le_plus_lent_les_infos(gameplay : String) -> Dictionary:
 					var duree_en_s = plateau.get("duree", 0)
 					temps_plateau_en_s += duree_en_s
 					var status = SauvegardeBddJoueursService.enregistrement_campagne_lire_statut_plateau(plateau)
-					if status == 'reussi':
+					if status != 'passé':
 						var difficulte = roundi(plateau.get("difficulte", 0))
 						if temps_plateau_en_s >= plus_lent_temps or plus_lent_temps == -1.:
 							if temps_plateau_en_s > plus_lent_temps or plus_lent_temps == -1.:
