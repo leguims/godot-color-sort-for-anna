@@ -12,6 +12,7 @@ var liste_des_scores = [
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	_initialiser_la_liste_des_scores()
+	_nettoyer_la_liste_des_scores()
 
 func _initialiser_la_liste_des_scores() -> void:
 	var lecture_liste_des_scores = FichiersJsonService.read_json_file("scores.json")
@@ -22,6 +23,23 @@ func _initialiser_la_liste_des_scores() -> void:
 		# Création du fichier initial
 		_enregistrer_la_liste_des_scores()
 		LogService.log_debug("Création du fichier de score initial")
+
+func _nettoyer_la_liste_des_scores() -> void:
+	var nb_score = len(liste_des_scores)
+	var liste_joueur_inexistants = []
+	# Chercher les joueurs inexistants
+	for indice in range(nb_score):
+		var nom_joueur = liste_des_scores[indice]['nom']
+		if not SauvegardeListeJoueursService.le_joueur_existe(nom_joueur):
+			LogService.log_debug("Le joueur ", nom_joueur, " n'existe plus dans la liste des joueurs.")
+			# Enregistrer les indices par ordre décroissant pour l'effacement
+			liste_joueur_inexistants.push_front(indice)
+	# Effacer les joueurs inexistants
+	for indice in liste_joueur_inexistants:
+		liste_des_scores.remove_at(indice)
+	# Si effacement, mettre à jour les rangs.
+	if liste_joueur_inexistants:
+		_mettre_a_jour_les_rangs()
 
 func _enregistrer_la_liste_des_scores() -> void:
 	FichiersJsonService.write_json_file("scores.json", liste_des_scores.duplicate(true))
