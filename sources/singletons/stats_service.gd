@@ -47,7 +47,7 @@ func campagne_temps_total_en_s() -> float:
 	return duree_totale_plateaux_tous_les_niveaux_en_s().get('toutes')
 
 func campagne_taux_reussite() -> float:
-	return taux_de_reussite_des_plateaux()
+	return taux_de_reussite_des_plateaux_reussis()
 
 func campagne_serie_max_reussite() -> int:
 	return serie_de_victoire_maximum()
@@ -69,20 +69,26 @@ func niveau_taux_reussite_infos() -> Dictionary:
 
 # #######
 # Plateau
-func plateau_nombre_de_plateaux_joues() -> int:
-	return nombre_de_plateaux_joues()
+func plateau_nombre_de_plateaux_reussis() -> int:
+	return nombre_de_plateaux_reussis()
 
-func plateau_nombre_essais_de_plateaux() -> int:
-	return nombre_essais_de_plateaux()
+func plateau_nombre_essais_de_plateaux_reussis() -> int:
+	return nombre_essais_de_plateaux_reussis()
 
-func plateau_taux_de_reussite() -> float:
-	return taux_de_reussite_des_plateaux()
+func plateau_taux_de_reussite_de_plateaux_reussis() -> float:
+	return taux_de_reussite_des_plateaux_reussis()
 
 func plateau_taux_de_realisation() -> float:
 	return taux_de_realisation_des_plateaux()
 
 func plateau_temps_moyen_en_s() -> float:
 	return plateau_le_temps_moyen_en_s()
+
+func plateau_nombre_de_plateaux_passes() -> int:
+	return nombre_de_plateaux_passes()
+
+func plateau_nombre_essais_de_plateaux_passes() -> int:
+	return nombre_essais_de_plateaux_passes()
 
 func plateau_plus_rapide_infos() -> Dictionary:
 	return plateau_le_plus_rapide_les_infos()
@@ -95,17 +101,23 @@ func plateau_plus_galere_infos() -> Dictionary:
 
 # #######
 # Gameplay Classique
-func classique_nombre_de_plateaux_joues() -> int:
-	return gameplay_nombre_de_plateaux_joues("CLASSIQUE")
+func classique_nombre_de_plateaux_reussis() -> int:
+	return gameplay_nombre_de_plateaux_reussis("CLASSIQUE")
 
-func classique_nombre_essais_de_plateaux() -> int:
-	return gameplay_nombre_essais_de_plateaux("CLASSIQUE")
+func classique_nombre_essais_de_plateaux_reussis() -> int:
+	return gameplay_nombre_essais_de_plateaux_reussis("CLASSIQUE")
 
 func classique_taux_de_reussite() -> float:
 	return gameplay_taux_de_reussite_des_plateaux("CLASSIQUE")
 
 func classique_temps_moyen_en_s() -> float:
 	return gameplay_le_temps_moyen_en_s("CLASSIQUE")
+
+func classique_nombre_de_plateaux_passes() -> int:
+	return gameplay_nombre_de_plateaux_passes("CLASSIQUE")
+
+func classique_nombre_essais_de_plateaux_passes() -> int:
+	return gameplay_nombre_essais_de_plateaux_passes("CLASSIQUE")
 
 func classique_plus_rapide_infos() -> Dictionary:
 	return gameplay_le_plus_rapide_les_infos("CLASSIQUE")
@@ -118,17 +130,23 @@ func classique_plus_galere_infos() -> Dictionary:
 
 # #######
 # Gameplay Qui Perd Gagne
-func qui_perd_gagne_nombre_de_plateaux_joues() -> int:
-	return gameplay_nombre_de_plateaux_joues("QUI_PERD_GAGNE")
+func qui_perd_gagne_nombre_de_plateaux_reussis() -> int:
+	return gameplay_nombre_de_plateaux_reussis("QUI_PERD_GAGNE")
 
-func qui_perd_gagne_nombre_essais_de_plateaux() -> int:
-	return gameplay_nombre_essais_de_plateaux("QUI_PERD_GAGNE")
+func qui_perd_gagne_nombre_essais_de_plateaux_reussis() -> int:
+	return gameplay_nombre_essais_de_plateaux_reussis("QUI_PERD_GAGNE")
 
 func qui_perd_gagne_taux_de_reussite() -> float:
 	return gameplay_taux_de_reussite_des_plateaux("QUI_PERD_GAGNE")
 
 func qui_perd_gagne_temps_moyen_en_s() -> float:
 	return gameplay_le_temps_moyen_en_s("QUI_PERD_GAGNE")
+
+func qui_perd_gagne_nombre_de_plateaux_passes() -> int:
+	return gameplay_nombre_de_plateaux_passes("QUI_PERD_GAGNE")
+
+func qui_perd_gagne_nombre_essais_de_plateaux_passes() -> int:
+	return gameplay_nombre_essais_de_plateaux_passes("QUI_PERD_GAGNE")
 
 func qui_perd_gagne_plus_rapide_infos() -> Dictionary:
 	return gameplay_le_plus_rapide_les_infos("QUI_PERD_GAGNE")
@@ -358,10 +376,14 @@ func nombre_de_plateau_reussis_abandonnes_passes() -> Dictionary:
 	var date_debut_campagne = SauvegardeConfigurationService.lire_la_date_debut_campagne_timestamp()
 	# Nombre de plateau reussis
 	var nb_plateaux_reussis: int = 0
-	# Nombre de plateau reussis
-	var nb_plateaux_abandonnes: int = 0
+	# Nombre de plateau abandonnes et finalement reussis
+	var nb_plateaux_reussis_abandonnes: int = 0
 	# Nombre de plateau passé
 	var nb_plateaux_passes: int = 0
+	# Nombre de plateau abandonnes et finalement passes
+	var nb_plateaux_passes_abandonnes: int = 0
+	# Nombre de plateau abandonnes courant
+	var nb_plateaux_abandonnes_courant: int = 0
 	# Parcourir la liste des enregistrements de la campagne
 	if SauvegardeBddJoueursService.enregistrement_campagne():
 		var campagne = SauvegardeBddJoueursService.enregistrement_campagne_lire_derniere_campagne()
@@ -370,15 +392,25 @@ func nombre_de_plateau_reussis_abandonnes_passes() -> Dictionary:
 				if plateau.get("date_debut", 0) > date_debut_campagne:
 					if plateau.get("statut") == "reussi":
 						nb_plateaux_reussis += 1
+						nb_plateaux_reussis_abandonnes += nb_plateaux_abandonnes_courant
+						nb_plateaux_abandonnes_courant = 0
 					if plateau.get("statut") == "abandonné":
-						nb_plateaux_abandonnes += 1
+						nb_plateaux_abandonnes_courant += 1
 					if plateau.get("statut") == "passé":
 						nb_plateaux_passes += 1
+						nb_plateaux_passes_abandonnes += nb_plateaux_abandonnes_courant
+						nb_plateaux_abandonnes_courant = 0
 	LogService.log_debug("joueur:",joueur,
 						' nb_plateaux_reussis=', nb_plateaux_reussis,
-						' nb_plateaux_abandonnes=', nb_plateaux_abandonnes,
-						' nb_plateaux_passes=', nb_plateaux_passes)
-	return {'reussis': nb_plateaux_reussis, 'abandonnes': nb_plateaux_abandonnes, 'passes': nb_plateaux_passes}
+						' nb_plateaux_reussis_abandonnes=', nb_plateaux_reussis_abandonnes,
+						' nb_plateaux_passes=', nb_plateaux_passes,
+						' nb_plateaux_passes_abandonnes=', nb_plateaux_passes_abandonnes)
+	return {
+		'reussis': nb_plateaux_reussis,
+		'reussis_abandonnes': nb_plateaux_reussis_abandonnes,
+		'passes': nb_plateaux_passes,
+		'passes_abandonnes': nb_plateaux_passes_abandonnes
+		}
 
 func nombre_de_plateau_reussis_abandonnes_passes_pour_niveau(nom_niveau : String) -> Dictionary:
 	var joueur = SauvegardeBddJoueursService.lire_nom_joueur()
@@ -413,25 +445,33 @@ func nombre_de_plateau_reussis_abandonnes_passes_pour_niveau(nom_niveau : String
 			'abandonnes': nb_plateaux_abandonnes,
 			'passes': nb_plateaux_passes}
 
-func nombre_essais_de_plateaux() -> int:
+func nombre_essais_de_plateaux_reussis() -> int:
 	var infos_plateaux = nombre_de_plateau_reussis_abandonnes_passes()
 	var reussis = infos_plateaux.get('reussis', 0)
-	var abandonne = infos_plateaux.get('abandonnes', 0)
-	var passe = infos_plateaux.get('passes', 0)
-	return reussis + abandonne + passe
+	var abandonne = infos_plateaux.get('reussis_abandonnes', 0)
+	return reussis + abandonne
 
-func nombre_de_plateaux_joues() -> int:
+func nombre_de_plateaux_reussis() -> int:
 	var infos_plateaux = nombre_de_plateau_reussis_abandonnes_passes()
 	var reussis = infos_plateaux.get('reussis', 0)
-	var passe = infos_plateaux.get('passes', 0)
-	return reussis + passe
+	return reussis
 
-func taux_de_reussite_des_plateaux() -> float:
+func nombre_essais_de_plateaux_passes() -> int:
+	var infos_plateaux = nombre_de_plateau_reussis_abandonnes_passes()
+	var passe = infos_plateaux.get('passes', 0)
+	var abandonne = infos_plateaux.get('passes_abandonnes', 0)
+	return abandonne + passe
+
+func nombre_de_plateaux_passes() -> int:
+	var infos_plateaux = nombre_de_plateau_reussis_abandonnes_passes()
+	var passe = infos_plateaux.get('passes', 0)
+	return passe
+
+func taux_de_reussite_des_plateaux_reussis() -> float:
 	var infos_plateaux = nombre_de_plateau_reussis_abandonnes_passes()
 	var reussis = infos_plateaux.get('reussis', 0)
-	var abandonne = infos_plateaux.get('abandonnes', 0)
-	var passe = infos_plateaux.get('passes', 0)
-	var total = reussis + abandonne + passe
+	var abandonne = infos_plateaux.get('reussis_abandonnes', 0)
+	var total = reussis + abandonne
 	if total == 0:
 		return 0.
 	return 1. * reussis / total
@@ -750,38 +790,50 @@ func gameplay_le_temps_moyen_en_s(gameplay : String) -> float:
 						' temps_moyen=', temps_moyen_en_s)
 	return temps_moyen_en_s
 
-func gameplay_nombre_essais_de_plateaux(gameplay : String) -> int:
+func gameplay_nombre_essais_de_plateaux_reussis(gameplay : String) -> int:
 	var infos_plateaux = gameplay_nombre_de_plateau_reussis_abandonnes_passes(gameplay)
 	var reussis = infos_plateaux.get('reussis', 0)
-	var abandonne = infos_plateaux.get('abandonnes', 0)
-	var passe = infos_plateaux.get('passes', 0)
-	return reussis + abandonne + passe
+	var abandonne = infos_plateaux.get('reussis_abandonnes', 0)
+	return reussis + abandonne
 
-func gameplay_nombre_de_plateaux_joues(gameplay : String) -> int:
+func gameplay_nombre_de_plateaux_reussis(gameplay : String) -> int:
 	var infos_plateaux = gameplay_nombre_de_plateau_reussis_abandonnes_passes(gameplay)
 	var reussis = infos_plateaux.get('reussis', 0)
-	var passe = infos_plateaux.get('passes', 0)
-	return reussis + passe
+	return reussis
 
 func gameplay_taux_de_reussite_des_plateaux(gameplay : String) -> float:
 	var infos_plateaux = gameplay_nombre_de_plateau_reussis_abandonnes_passes(gameplay)
 	var reussis = infos_plateaux.get('reussis', 0)
-	var abandonne = infos_plateaux.get('abandonnes', 0)
-	var passe = infos_plateaux.get('passes', 0)
-	var total = reussis + abandonne + passe
+	var abandonne = infos_plateaux.get('reussis_abandonnes', 0)
+	var total = reussis + abandonne
 	if total == 0:
 		return 0.
 	return 1. * reussis / total
+
+func gameplay_nombre_essais_de_plateaux_passes(gameplay : String) -> int:
+	var infos_plateaux = gameplay_nombre_de_plateau_reussis_abandonnes_passes(gameplay)
+	var passes = infos_plateaux.get('passes', 0)
+	var abandonne = infos_plateaux.get('passes_abandonnes', 0)
+	return passes + abandonne
+
+func gameplay_nombre_de_plateaux_passes(gameplay : String) -> int:
+	var infos_plateaux = gameplay_nombre_de_plateau_reussis_abandonnes_passes(gameplay)
+	var passes = infos_plateaux.get('passes', 0)
+	return passes
 
 func gameplay_nombre_de_plateau_reussis_abandonnes_passes(gameplay : String) -> Dictionary:
 	var joueur = SauvegardeBddJoueursService.lire_nom_joueur()
 	var date_debut_campagne = SauvegardeConfigurationService.lire_la_date_debut_campagne_timestamp()
 	# Nombre de plateau reussis
 	var nb_plateaux_reussis: int = 0
-	# Nombre de plateau reussis
-	var nb_plateaux_abandonnes: int = 0
+	# Nombre de plateau abandonnés puis reussis
+	var nb_plateaux_reussis_abandonnes: int = 0
 	# Nombre de plateau reussis
 	var nb_plateaux_passes: int = 0
+	# Nombre de plateau abandonnés puis passés
+	var nb_plateaux_passes_abandonnes: int = 0
+	# Nombre de plateau abandonnés puis passés
+	var nb_plateaux_abandonnes_courant: int = 0
 	# Parcourir la liste des enregistrements de la campagne
 	if SauvegardeBddJoueursService.enregistrement_campagne():
 		var campagne = SauvegardeBddJoueursService.enregistrement_campagne_lire_derniere_campagne()
@@ -793,15 +845,25 @@ func gameplay_nombre_de_plateau_reussis_abandonnes_passes(gameplay : String) -> 
 					if plateau.get("date_debut", 0) > date_debut_campagne:
 						if plateau.get("statut") == "reussi":
 							nb_plateaux_reussis += 1
+							nb_plateaux_reussis_abandonnes += nb_plateaux_abandonnes_courant
+							nb_plateaux_abandonnes_courant = 0
 						if plateau.get("statut") == "abandonné":
-							nb_plateaux_abandonnes += 1
+							nb_plateaux_abandonnes_courant += 1
 						if plateau.get("statut") == "passé":
 							nb_plateaux_passes += 1
+							nb_plateaux_passes_abandonnes += nb_plateaux_abandonnes_courant
+							nb_plateaux_abandonnes_courant = 0
 	LogService.log_debug("joueur:",joueur,
 						' nb_plateaux_reussis=', nb_plateaux_reussis,
-						' nb_plateaux_abandonnes=', nb_plateaux_abandonnes,
-						' nb_plateaux_passes=', nb_plateaux_passes)
-	return {'reussis': nb_plateaux_reussis, 'abandonnes': nb_plateaux_abandonnes, 'passes': nb_plateaux_passes}
+						' nb_plateaux_reussis_abandonnes=', nb_plateaux_reussis_abandonnes,
+						' nb_plateaux_passes=', nb_plateaux_passes,
+						' nb_plateaux_passes_abandonnes=', nb_plateaux_passes_abandonnes)
+	return {
+		'reussis': nb_plateaux_reussis,
+		'reussis_abandonnes': nb_plateaux_reussis_abandonnes,
+		'passes': nb_plateaux_passes,
+		'passes_abandonnes': nb_plateaux_passes_abandonnes
+		}
 
 func gameplay_le_plus_rapide_les_infos(gameplay : String) -> Dictionary:
 	var joueur = SauvegardeBddJoueursService.lire_nom_joueur()

@@ -240,19 +240,26 @@ func plateaux():
 
 	var medaille : String = StatsService.lire_medaille_joueur()
 	ui_plateau.medaille(medaille)
-	valeur = str(StatsService.plateau_nombre_de_plateaux_joues())
-	ui_plateau.nb_plateaux(valeur)
 
-	valeur = str(StatsService.plateau_nombre_essais_de_plateaux())
-	ui_plateau.nb_essais(valeur)
+	valeur = str(StatsService.plateau_nombre_de_plateaux_reussis())
+	ui_plateau.nb_reussis(valeur)
+
+	valeur = str(StatsService.plateau_nombre_essais_de_plateaux_reussis())
+	ui_plateau.nb_essais_reussis(valeur)
 
 	var temps_moyen = StatsService.plateau_temps_moyen_en_s()
 	valeur = str_arrondir_temps_en_s(temps_moyen)
 	ui_plateau.temps_moyen(valeur)
 
-	valeur = StatsService.plateau_taux_de_reussite()
+	valeur = StatsService.plateau_taux_de_reussite_de_plateaux_reussis()
 	valeur = str_arrondir_pourcentage(valeur)
 	ui_plateau.taux_reussite(valeur)
+
+	valeur = str(StatsService.plateau_nombre_de_plateaux_passes())
+	ui_plateau.nb_passes(valeur)
+
+	valeur = str(StatsService.plateau_nombre_essais_de_plateaux_passes())
+	ui_plateau.nb_essais_passes(valeur)
 
 	var plus_rapide = StatsService.plateau_plus_rapide_infos()
 	valeur = str_arrondir_temps_en_s(plus_rapide.get('temps_en_s'))
@@ -283,11 +290,12 @@ func classique():
 
 	var medaille : String = StatsService.lire_medaille_joueur()
 	ui_classique.medaille(medaille)
-	valeur = str(StatsService.classique_nombre_de_plateaux_joues())
-	ui_classique.nb_plateaux(valeur)
 
-	valeur = str(StatsService.classique_nombre_essais_de_plateaux())
-	ui_classique.nb_essais(valeur)
+	valeur = str(StatsService.classique_nombre_de_plateaux_reussis())
+	ui_classique.nb_reussis(valeur)
+
+	valeur = str(StatsService.classique_nombre_essais_de_plateaux_reussis())
+	ui_classique.nb_essais_reussis(valeur)
 
 	valeur = StatsService.classique_temps_moyen_en_s()
 	valeur = str_arrondir_temps_en_s(valeur)
@@ -296,6 +304,12 @@ func classique():
 	valeur = StatsService.classique_taux_de_reussite()
 	valeur = str_arrondir_pourcentage(valeur)
 	ui_classique.taux_reussite(valeur)
+
+	valeur = str(StatsService.classique_nombre_de_plateaux_passes())
+	ui_classique.nb_passes(valeur)
+
+	valeur = str(StatsService.classique_nombre_essais_de_plateaux_passes())
+	ui_classique.nb_essais_passes(valeur)
 
 	var plus_rapide = StatsService.classique_plus_rapide_infos()
 	valeur = str_arrondir_temps_en_s(plus_rapide.get('temps_en_s'))
@@ -327,11 +341,12 @@ func qui_perd_gagne():
 
 	var medaille : String = StatsService.lire_medaille_joueur()
 	ui_qui_perd_gagne.medaille(medaille)
-	valeur = str(StatsService.qui_perd_gagne_nombre_de_plateaux_joues())
-	ui_qui_perd_gagne.nb_plateaux(valeur)
 
-	valeur = str(StatsService.qui_perd_gagne_nombre_essais_de_plateaux())
-	ui_qui_perd_gagne.nb_essais(valeur)
+	valeur = str(StatsService.qui_perd_gagne_nombre_de_plateaux_reussis())
+	ui_qui_perd_gagne.nb_reussis(valeur)
+
+	valeur = str(StatsService.qui_perd_gagne_nombre_essais_de_plateaux_reussis())
+	ui_qui_perd_gagne.nb_essais_reussis(valeur)
 
 	valeur = StatsService.qui_perd_gagne_temps_moyen_en_s()
 	valeur = str_arrondir_temps_en_s(valeur)
@@ -340,6 +355,12 @@ func qui_perd_gagne():
 	valeur = StatsService.qui_perd_gagne_taux_de_reussite()
 	valeur = str_arrondir_pourcentage(valeur)
 	ui_qui_perd_gagne.taux_reussite(valeur)
+
+	valeur = str(StatsService.qui_perd_gagne_nombre_de_plateaux_passes())
+	ui_qui_perd_gagne.nb_passes(valeur)
+
+	valeur = str(StatsService.qui_perd_gagne_nombre_essais_de_plateaux_passes())
+	ui_qui_perd_gagne.nb_essais_passes(valeur)
 
 	var plus_rapide = StatsService.qui_perd_gagne_plus_rapide_infos()
 	valeur = str_arrondir_temps_en_s(plus_rapide.get('temps_en_s'))

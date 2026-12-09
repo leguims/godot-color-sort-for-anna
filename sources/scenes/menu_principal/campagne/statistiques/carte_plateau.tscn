@@ -30,7 +30,7 @@ corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
 
 [node name="CartePlateau" type="Control" unique_id=198575893]
-custom_minimum_size = Vector2(370, 164)
+custom_minimum_size = Vector2(370, 220)
 layout_mode = 3
 anchors_preset = 0
 offset_right = 370.0

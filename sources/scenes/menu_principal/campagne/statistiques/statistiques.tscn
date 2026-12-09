@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://di47taepknkbv"]
 
 [ext_resource type="PackedScene" uid="uid://w107yrff5att" path="res://art/ui/icons/bouton_retour/bouton_retour.tscn" id="5_6o1wl"]
-[ext_resource type="PackedScene" uid="uid://b7yxv3bgayos0" path="res://art/ui/icons/bouton_partager/bouton_partager.tscn" id="5_ylcsm"]
 [ext_resource type="PackedScene" uid="uid://bwafrdrv423al" path="res://scenes/menu_principal/campagne/statistiques/carte_score.tscn" id="5_babj6"]
+[ext_resource type="PackedScene" uid="uid://b7yxv3bgayos0" path="res://art/ui/icons/bouton_partager/bouton_partager.tscn" id="5_ylcsm"]
 [ext_resource type="PackedScene" uid="uid://c5m7n5xqwj5kb" path="res://scenes/menu_principal/campagne/statistiques/carte_campagne.tscn" id="7_babj6"]
 [ext_resource type="PackedScene" uid="uid://bd6cjm57d1tvg" path="res://scenes/menu_principal/campagne/statistiques/carte_niveau.tscn" id="8_4sqo1"]
 [ext_resource type="PackedScene" uid="uid://c0niprepyb4wv" path="res://scenes/menu_principal/campagne/statistiques/carte_mode.tscn" id="10_86xq2"]
@@ -52,14 +52,14 @@ horizontal_scroll_mode = 0
 vertical_scroll_mode = 3
 
 [node name="Content" type="Control" parent="Scroll" unique_id=884972116]
-custom_minimum_size = Vector2(480, 1300)
+custom_minimum_size = Vector2(480, 1450)
 layout_mode = 2
 mouse_filter = 2
 
 [node name="Background" type="TextureRect" parent="Scroll/Content" unique_id=458257843]
 layout_mode = 0
 offset_right = 480.0
-offset_bottom = 1300.0
+offset_bottom = 1450.0
 mouse_filter = 2
 texture = ExtResource("background")
 expand_mode = 1
@@ -139,15 +139,15 @@ layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
 offset_left = 55.0
-offset_top = 878.0
+offset_top = 921.0
 offset_right = -55.0
-offset_bottom = 1278.0
+offset_bottom = 1415.0
 grow_horizontal = 2
 
 [node name="Fond" type="Panel" parent="Scroll/Content/BanniereMode" unique_id=1220852638]
 layout_mode = 0
 offset_right = 370.0
-offset_bottom = 400.0
+offset_bottom = 494.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_babj6")
 
@@ -177,24 +177,24 @@ clip_text = true
 [node name="Classique" parent="Scroll/Content" unique_id=1849457789 instance=ExtResource("10_86xq2")]
 layout_mode = 0
 offset_left = 72.0
-offset_top = 930.0
+offset_top = 973.0
 offset_right = 408.0
-offset_bottom = 1094.0
+offset_bottom = 1181.0
 _titre = "Classique"
 
 [node name="QuiPerdGagne" parent="Scroll/Content" unique_id=677782113 instance=ExtResource("10_86xq2")]
 layout_mode = 0
 offset_left = 72.0
-offset_top = 1102.0
+offset_top = 1194.0
 offset_right = 408.0
-offset_bottom = 1266.0
+offset_bottom = 1402.0
 _titre = "Qui Perd Gagne"
 
 [node name="PanneauPartagePerformances" parent="." unique_id=1005821048 instance=ExtResource("partage")]
-
-[node name="DialogueErreurPartage" type="AcceptDialog" parent="."]
-title = "Partage impossible"
 layout_mode = 1
+
+[node name="DialogueErreurPartage" type="AcceptDialog" parent="." unique_id=1750434259]
+title = "Partage impossible"
 
 [connection signal="pressed" from="Scroll/Content/BoutonRetour" to="." method="_on_bouton_retour_pressed"]
 [connection signal="pressed" from="Scroll/Content/BoutonPartager" to="." method="_on_bouton_partager_pressed"]
