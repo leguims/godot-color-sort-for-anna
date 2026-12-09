@@ -169,6 +169,11 @@ func test_temps_arrondi_ne_deborde_pas_sur_soixante_secondes() -> void:
 	assert_eq(ecran.str_arrondir_temps_en_s(3599.4), "59min 59s")
 	assert_eq(ecran.str_arrondir_temps_en_s(3599.6), "1h 0min")
 
+func test_defilement_tactile_reactif() -> void:
+	var ecran := _ecran()
+
+	assert_eq(ecran.get_node("Scroll").scroll_deadzone, 5)
+
 # ------------------------------------------------------------------
 # Cartes
 
