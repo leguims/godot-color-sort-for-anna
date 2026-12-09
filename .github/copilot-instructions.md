@@ -25,6 +25,7 @@ Infos de conceptions :
 ## Tests GUT pour l'agent sur GitHub
 
 - Le projet Godot est dans `sources/` et les tests dans `sources/tests/`.
+- Pour chaque issue entraînant une modification de code, ajouter ou adapter les tests pertinents si nécessaire, puis exécuter les tests GUT concernés.
 - Sur GitHub, choisir l'environnement **Actions** : le workflow `.github/workflows/copilot-setup-steps.yml` installe Godot 4.7.2, GUT 9.7.1 et Share Plugin 6.0 avec GMPShared. Les chemins Windows ci-dessus ne s'appliquent pas à Ubuntu. La préparation ne s'applique pas aux sessions Cloud sandbox.
 - Depuis la racine du dépôt, importer le projet avant les tests et après toute modification nécessitant une réimportation :
 
@@ -45,7 +46,7 @@ godot --headless --path sources -s res://addons/gut/gut_cmdln.gd -gconfig=res://
 ```
 
 - `gut.conf` doit être indiqué explicitement. Avec cette configuration, utiliser `-gselect` pour cibler un fichier : `-gtest` seul n'exclut pas les autres fichiers configurés.
-- Consulter le résumé GUT et le code de sortie ; un code zéro ne suffit pas à prouver que des tests ont été exécutés. Rapporter les tests exécutés, les échecs et les erreurs de préparation ou d'import ; ne pas présenter une vérification impossible ou une suite en échec comme réussie.
+- Consulter le résumé GUT et le code de sortie ; un code zéro ne suffit pas à prouver que des tests ont été exécutés. Rapporter le nombre de tests exécutés, réussis, échoués et en attente, ainsi que les erreurs de préparation ou d'import ; ne pas présenter une vérification impossible ou une suite en échec comme réussie.
 - Les tests manipulent `user://` : utiliser un environnement isolé et ne jamais effacer les sauvegardes réelles. Des différences de casse dans les chemins de ressources peuvent provoquer des échecs sur Linux. Le mode sans affichage ne valide ni le rendu visuel ni les fonctions natives Android.
 
 ---
