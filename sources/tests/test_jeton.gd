@@ -53,11 +53,20 @@ func test_choisir_jeton_indice_inconnu_est_ignore():
 
 func test_couleur_de_selection_assombrie_pour_couleur_claire():
 	jeton.choisir_jeton(3)
-	assert_eq(jeton.couleur_selection(), jeton.couleur().darkened(0.3))
+	assert_eq(jeton.couleur_selection(), jeton.couleur().darkened(0.6))
 
 func test_couleur_de_selection_eclaircie_pour_couleur_foncee():
 	jeton.choisir_jeton(15)
-	assert_eq(jeton.couleur_selection(), jeton.couleur().lightened(0.3))
+	assert_eq(jeton.couleur_selection(), jeton.couleur().lightened(0.6))
+
+func test_selection_plus_contrastee_pour_toutes_les_couleurs():
+	for indice in range(26):
+		jeton.choisir_jeton(indice)
+		var couleur = jeton.couleur()
+		var ancienne_selection = couleur.darkened(0.3) if couleur.get_luminance() > 0.5 else couleur.lightened(0.3)
+		assert_gt(abs(jeton.couleur_selection().get_luminance() - couleur.get_luminance()),
+			abs(ancienne_selection.get_luminance() - couleur.get_luminance()), "Jeton %s" % indice)
+		assert_eq(jeton.couleur_selection().a, couleur.a, "Jeton %s" % indice)
 
 func test_soudures_prennent_la_couleur_assombrie():
 	jeton.choisir_jeton(1)
