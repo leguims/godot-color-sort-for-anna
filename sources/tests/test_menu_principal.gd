@@ -444,8 +444,8 @@ func test_confirmer_la_suppression_retire_le_joueur_et_preserve_le_dernier() -> 
 	assert_eq(int(scores_persistants[0].get("score")), 50)
 	assert_eq(int(scores_persistants[0].get("rang")), 1)
 	var ecran_scores: Control = add_child_autofree(SCENE_SCORES.instantiate())
-	assert_eq(ecran_scores.get_node("ClassementDynamique").get_child(0).get_node("Rang1/Nom").text, "Bob")
-	assert_eq(ecran_scores.get_node("ClassementDynamique").get_child(1).get_node("Rang2/Nom").text, "")
+	assert_eq(ecran_scores.get_node("Classement/Top1/Top1/Nom").text, "Bob")
+	assert_eq(ecran_scores.get_node("Classement/TopN/Top2/Nom").text, "")
 
 	var derniere_carte: Control = menu.player_buttons["Bob"]
 	assert_null(derniere_carte.get_node("Campagne/Effacer").icon)

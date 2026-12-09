@@ -16,7 +16,10 @@ func after_each() -> void:
 	SauvegardeTableauDesScoresService.liste_des_scores = liste_des_scores_initiale
 
 func _joueur(nom: String, rang: int, score: int) -> Dictionary:
-	return {"nom": nom, "rang": rang, "score": score, "score_txt": str(score)}
+	return {
+		"nom": nom, "rang": rang, "score": score,
+		"score_txt": SauvegardeTableauDesScoresService.nombre_avec_separateur_de_milliers(score, ".")
+	}
 
 func _ecran_avec(scores: Array) -> Control:
 	SauvegardeTableauDesScoresService.liste_des_scores = scores
@@ -29,9 +32,8 @@ func _ecran_avec(scores: Array) -> Control:
 	return ecran
 
 func _ligne(ecran: Node, rang: int) -> Node:
-	var panneau := ecran.get_node("ClassementDynamique")
-	var carte := panneau.get_child(0) if rang == 1 else panneau.get_child(1)
-	return carte.get_node("Rang%d" % rang)
+	var carte := "Top1" if rang == 1 else "TopN"
+	return ecran.get_node("Classement/%s/Top%d" % [carte, rang])
 
 func _nom(ecran: Node, rang: int) -> String:
 	return _ligne(ecran, rang).get_node("Nom").text
@@ -42,12 +44,12 @@ func _score(ecran: Node, rang: int) -> String:
 func test_les_medailles_se_chargent_sans_avertissement_de_casse() -> void:
 	_ecran_avec([_joueur("A", 1, 5), _joueur("B", 2, 4)])
 
-	assert_eq(_avertissements_de_casse, 0, "ASSET_DIR doit avoir la même casse que le dossier 'Art/UI/Scores/'")
+	assert_eq(_avertissements_de_casse, 0, "Les chemins des médailles doivent respecter la casse des fichiers")
 
 func test_l_ecran_construit_un_classement_de_cinq_lignes() -> void:
 	var ecran := _ecran_avec([])
 
-	var panneau := ecran.get_node("ClassementDynamique")
+	var panneau := ecran.get_node("Classement")
 	assert_eq(panneau.get_child_count(), 2)
 	assert_eq(panneau.get_child(0).get_child_count(), 1)
 	assert_eq(panneau.get_child(1).get_child_count(), 4)
@@ -90,7 +92,7 @@ func test_seuls_les_cinq_meilleurs_sont_affiches() -> void:
 	var ecran := _ecran_avec(scores)
 
 	assert_eq(_nom(ecran, 5), "J5")
-	assert_eq(ecran.get_node("ClassementDynamique").get_child(1).get_child_count(), 4)
+	assert_eq(ecran.get_node("Classement/TopN").get_child_count(), 4)
 
 func test_les_joueurs_ex_aequo_sont_tous_affiches() -> void:
 	var ecran := _ecran_avec([
@@ -110,14 +112,17 @@ func test_les_scores_sont_separes_par_des_espaces_insecables() -> void:
 	assert_eq(_score(ecran, 2), "12" + espace_insecable + "345")
 	assert_eq(_score(ecran, 3), "999")
 
-func test_format_score_fr_gere_les_bornes() -> void:
-	var ecran: Control = _ecran_avec([])
+func test_affichage_des_scores_aux_bornes_de_groupes() -> void:
+	var ecran := _ecran_avec([
+		_joueur("A", 1, 0), _joueur("B", 2, 999), _joueur("C", 3, 1000),
+		_joueur("D", 4, 100000), _joueur("E", 5, 1000000)
+	])
 
-	assert_eq(ecran._format_score_fr(0), "0")
-	assert_eq(ecran._format_score_fr(999), "999")
-	assert_eq(ecran._format_score_fr(1000), "1" + espace_insecable + "000")
-	assert_eq(ecran._format_score_fr(100000), "100" + espace_insecable + "000")
-	assert_eq(ecran._format_score_fr(1000000), "1" + espace_insecable + "000" + espace_insecable + "000")
+	assert_eq(_score(ecran, 1), "0")
+	assert_eq(_score(ecran, 2), "999")
+	assert_eq(_score(ecran, 3), "1" + espace_insecable + "000")
+	assert_eq(_score(ecran, 4), "100" + espace_insecable + "000")
+	assert_eq(_score(ecran, 5), "1" + espace_insecable + "000" + espace_insecable + "000")
 
 func test_chaque_ligne_affiche_la_medaille_de_son_rang() -> void:
 	var ecran := _ecran_avec([
@@ -142,7 +147,7 @@ func test_le_premier_est_mis_en_avant_avec_une_police_plus_grande() -> void:
 func test_le_classement_ne_capte_pas_les_clics() -> void:
 	var ecran := _ecran_avec([_joueur("A", 1, 5)])
 
-	assert_eq(ecran.get_node("ClassementDynamique").mouse_filter, Control.MOUSE_FILTER_IGNORE)
+	assert_eq(ecran.get_node("Classement").mouse_filter, Control.MOUSE_FILTER_IGNORE)
 	assert_eq(_ligne(ecran, 1).mouse_filter, Control.MOUSE_FILTER_IGNORE)
 
 func test_retour_charge_le_menu_principal() -> void:
