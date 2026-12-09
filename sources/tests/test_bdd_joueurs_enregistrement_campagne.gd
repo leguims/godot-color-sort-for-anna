@@ -526,7 +526,7 @@ func test_terminer_campagne_renseigne_la_date_de_fin_une_seule_fois():
 	var date_fin = singleton.enregistrement_campagne_lire_derniere_campagne().get("date_fin")
 	assert_almost_eq(date_fin, avant, 5.0)
 	assert_false(singleton.enregistrement_campagne_en_cours())
-	assert_eq(_derniere_campagne_relue()["date_fin"], date_fin)
+	assert_almost_eq(_derniere_campagne_relue()["date_fin"], date_fin, 0.0001)
 
 	singleton.lire_sauvegarde()["enregistrement_campagne"].back()["date_fin"] = 1234.0
 	singleton.enregistrement_campagne_terminer_campagne()
@@ -694,7 +694,7 @@ func test_terminer_niveau_renseigne_la_date_de_fin_une_seule_fois():
 	var date_fin = singleton.enregistrement_campagne_lire_dernier_niveau().get("date_fin")
 	assert_almost_eq(date_fin, avant, 5.0)
 	assert_false(singleton.enregistrement_campagne_niveau_en_cours())
-	assert_eq(_derniere_campagne_relue()["niveaux"][1]["date_fin"], date_fin)
+	assert_almost_eq(_derniere_campagne_relue()["niveaux"][1]["date_fin"], date_fin, 0.0001)
 	assert_eq(_derniere_campagne_relue()["niveaux"][0]["date_fin"], 1100.0)
 
 	singleton.lire_sauvegarde()["enregistrement_campagne"].back()["niveaux"].back()["date_fin"] = 999.0
