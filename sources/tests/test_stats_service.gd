@@ -19,7 +19,7 @@ func _activer_joueur_test():
 func before_each():
 	FichiersJsonService.definir_racine_utilisateur(RACINE_TEST)
 	_nettoyer_fichiers_utilisateur()
-	service = add_child_autofree(load("res://Singletons/stats_service.gd").new())
+	service = add_child_autofree(load("res://singletons/stats_service.gd").new())
 	sauvegarde_joueur_initiale = SauvegardeBddJoueursService._sauvegarde_joueur.duplicate(true)
 	fichier_sauvegarde_initial = SauvegardeBddJoueursService.fichier_sauvegarde
 	configuration_initiale = SauvegardeConfigurationService.configuration_du_jeu.duplicate(true)
@@ -677,7 +677,7 @@ func test_statistiques_ne_lisent_que_la_derniere_campagne():
 	assert_eq(service.duree_moyenne_niveaux_terminees_en_s(), 10.0)
 	assert_eq(service.plateau_le_temps_moyen_en_s(), 10.0)
 	assert_eq(service.plateau_le_plus_rapide_les_infos(), {"temps_en_s": 4.0, "niveau": 1, "difficulte": 3})
-	assert_eq(service.plateau_le_plus_lent_les_infos(), {"temps_en_s": 4.0, "niveau": 1, "difficulte": 3})
+	assert_eq(service.plateau_le_plus_lent_les_infos(), {"temps_en_s": 6.0, "niveau": 1, "difficulte": 5})
 	assert_eq(service.plateau_le_plus_galere_les_infos(), {"nom": "N1", "essais": 1, "niveau": 1, "difficulte": 3})
 	assert_almost_eq(service.taux_completion_niveau(), 1.0, 0.0001)
 
@@ -895,11 +895,15 @@ func test_plateau_plus_lent_retient_le_temps_avant_la_difficulte():
 func test_plus_lent_compte_les_plateaux_abandonnes_non_resolus():
 	_definir_niveaux([_niveau("niveau_1", [
 		_plateau("A", "abandonné", 10, 2, "CLASSIQUE"),
-		_plateau("A", "abandonné", 20, 2, "CLASSIQUE"),
-		_plateau("B", "abandonné", 25, 3, "QUI_PERD_GAGNE")
-	])])
+		_plateau("A", "abandonné", 20, 2, "CLASSIQUE")
+	], false)])
 	assert_eq(service.plateau_le_plus_lent_les_infos(), {"temps_en_s": 30.0, "niveau": 1, "difficulte": 2})
 	assert_eq(service.classique_plus_lent_infos(), {"temps_en_s": 30.0, "niveau": 1, "difficulte": 2})
+
+	_definir_niveaux([_niveau("niveau_1", [
+		_plateau("B", "abandonné", 25, 3, "QUI_PERD_GAGNE")
+	], false)])
+	assert_eq(service.plateau_le_plus_lent_les_infos(), {"temps_en_s": 25.0, "niveau": 1, "difficulte": 3})
 	assert_eq(service.qui_perd_gagne_plus_lent_infos(), {"temps_en_s": 25.0, "niveau": 1, "difficulte": 3})
 
 func test_plateau_plus_galere_premier_ex_aequo_conserve():
@@ -1185,14 +1189,14 @@ func test_temps_moyen_sans_plateau_reussi_vaut_zero():
 	assert_eq(service.plateau_le_temps_moyen_en_s(), 0.0)
 	assert_eq(service.classique_temps_moyen_en_s(), 0.0)
 
-func test_plus_rapide_et_plus_lent_le_passe_remet_le_cumul_a_zero():
+func test_le_passe_remet_le_cumul_a_zero_sans_effacer_le_maximum():
 	_definir_niveaux([_niveau("niveau_1", [
 		_plateau("A", "abandonné", 100, 1),
-		_plateau("B", "passé", 100, 1),
+		_plateau("A", "passé", 100, 1),
 		_plateau("C", "reussi", 9, 2)
 	])])
 	assert_eq(service.plateau_le_plus_rapide_les_infos(), {"temps_en_s": 9.0, "niveau": 1, "difficulte": 2})
-	assert_eq(service.plateau_le_plus_lent_les_infos(), {"temps_en_s": 9.0, "niveau": 1, "difficulte": 2})
+	assert_eq(service.plateau_le_plus_lent_les_infos(), {"temps_en_s": 100.0, "niveau": 1, "difficulte": 1})
 
 func test_plus_rapide_et_plus_lent_le_cumul_traverse_les_niveaux():
 	_definir_niveaux([

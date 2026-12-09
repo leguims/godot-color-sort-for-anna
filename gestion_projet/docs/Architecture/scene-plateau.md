@@ -2,7 +2,7 @@
 
 Type : Scene
 
-Fichier principal : `sources/Scenes/MenuPrincipal/Campagne/Plateau/plateau.gd`
+Fichier principal : `sources/scenes/menu_principal/campagne/plateau/plateau.gd`
 
 ## Rôle
 

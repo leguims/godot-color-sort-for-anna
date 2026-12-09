@@ -1,7 +1,7 @@
 extends GutTest
 
-const SCENE_CLASSIQUE = preload("res://Scenes/MenuPrincipal/Campagne/GamePlay/Classique/classique.tscn")
-const SCENE_QUI_PERD_GAGNE = preload("res://Scenes/MenuPrincipal/Campagne/GamePlay/QuiPerdGagne/qui_perd_gagne.tscn")
+const SCENE_CLASSIQUE = preload("res://scenes/menu_principal/campagne/game_play/classique/classique.tscn")
+const SCENE_QUI_PERD_GAGNE = preload("res://scenes/menu_principal/campagne/game_play/qui_perd_gagne/qui_perd_gagne.tscn")
 const SCENES_GAMEPLAY = [SCENE_CLASSIQUE, SCENE_QUI_PERD_GAGNE]
 
 var sauvegarde_joueur_initiale: Dictionary
@@ -92,7 +92,7 @@ func test_show_menu_show_jeu_et_show_fond_basculent_les_bandeaux_pour_chaque_gam
 
 func test_les_boutons_recommencer_et_passer_emettent_leur_signal_et_affichent_le_fond():
 	var menu = add_child_autofree(load(
-		"res://Scenes/MenuPrincipal/Campagne/GamePlay/Classique/menu_plateau_classique.tscn"
+		"res://scenes/menu_principal/campagne/game_play/classique/menu_plateau_classique.tscn"
 	).instantiate())
 	var abandons := [0]
 	var passes := [0]
@@ -113,7 +113,7 @@ func test_les_boutons_recommencer_et_passer_emettent_leur_signal_et_affichent_le
 
 func test_fond_ne_deselectionne_que_sur_un_clic_gauche_enfonce():
 	var menu = add_child_autofree(load(
-		"res://Scenes/MenuPrincipal/Campagne/GamePlay/Classique/menu_plateau_classique.tscn"
+		"res://scenes/menu_principal/campagne/game_play/classique/menu_plateau_classique.tscn"
 	).instantiate())
 	var deselections := [0]
 	menu.deselection_pile.connect(func() -> void: deselections[0] += 1)

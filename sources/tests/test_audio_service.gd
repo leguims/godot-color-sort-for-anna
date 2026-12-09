@@ -67,7 +67,7 @@ func before_each():
 	SauvegardeConfigurationService.configuration_du_jeu["effets sonores"] = true
 	_activer_joueur_test(1, 5)
 
-	service = add_child_autofree(load("res://Singletons/audio_service.gd").new())
+	service = add_child_autofree(load("res://singletons/audio_service.gd").new())
 
 func after_each():
 	SauvegardeBddJoueursService._sauvegarde_joueur = sauvegarde_joueur_initiale

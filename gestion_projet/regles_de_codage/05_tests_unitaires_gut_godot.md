@@ -71,7 +71,7 @@ extends "res://addons/gut/test.gd"
 var inventory
 
 func before_each():
-    inventory = load("res://modules/inventory/Inventory.tscn").instantiate()
+    inventory = load("res://modules/inventory/inventory.tscn").instantiate()
 
 func after_each():
     inventory = null

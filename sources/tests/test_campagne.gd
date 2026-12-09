@@ -1,6 +1,6 @@
 extends GutTest
 
-const SCENE_CAMPAGNE = preload("res://Scenes/MenuPrincipal/Campagne/campagne.tscn")
+const SCENE_CAMPAGNE = preload("res://scenes/menu_principal/campagne/campagne.tscn")
 const RACINE_TEST := "tests/test_campagne"
 const PLATEAU_CLASSIQUE := "DDA.CCB.AAB.   .DBC"
 const PLATEAU_QUI_PERD_GAGNE := "AC.BD.CD.EA.FB.FE.  "

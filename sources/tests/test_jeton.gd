@@ -1,6 +1,6 @@
 extends GutTest
 
-const SCENE_JETON = preload("res://Scenes/MenuPrincipal/Campagne/GamePlay/Plateau/Pile/Jeton/jeton.tscn")
+const SCENE_JETON = preload("res://scenes/menu_principal/campagne/game_play/plateau/pile/jeton/jeton.tscn")
 
 var jeton: Jeton
 

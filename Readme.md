@@ -14,6 +14,14 @@ Liste des plugins GODOT utilisés :
 | GMPShared | Scripts partagés nécessaires aux plugins mobiles | fournis avec les addons |
 | [GUT](https://github.com/bitwes/Gut) | Exécution des tests GUT, développement uniquement | v9.7.1 |
 
+## Tests avec l'agent Copilot sur GitHub
+
+Les commandes de test figurent dans [les instructions Copilot](.github/copilot-instructions.md). Le workflow [de préparation](.github/workflows/copilot-setup-steps.yml) installe les outils et extensions pour les sessions de l'agent exécutées sur GitHub Actions, sans ajouter de CI générale.
+
+Pour l'activer, intégrer le workflow à la branche par défaut et choisir **Actions** lors du démarrage de la session ; il ne s'applique pas aux sessions **Cloud**. Il peut aussi être vérifié manuellement dans l'onglet Actions. L'accès aux téléchargements et la disponibilité des runners sont nécessaires. Si la préparation échoue, l'agent peut quand même démarrer : consulter les journaux avant de considérer les tests comme disponibles.
+
+Les tests sans affichage ne remplacent pas les vérifications visuelles ni les essais natifs sur Android.
+
 # Demandes d'évolutions
 Listes des évolutions votées par les testeurs:
 - [Evolutions](Evolutions.md)

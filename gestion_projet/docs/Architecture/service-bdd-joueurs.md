@@ -2,7 +2,7 @@
 
 Type : Service de sauvegarde
 
-Fichier principal : `sources/Singletons/Sauvegarde/bdd_joueurs_service.gd`
+Fichier principal : `sources/singletons/sauvegarde/bdd_joueurs_service.gd`
 
 ## Rôle
 

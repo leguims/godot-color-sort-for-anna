@@ -1,8 +1,8 @@
 extends GutTest
 
-const SCENE_A_PROPOS = preload("res://Scenes/MenuPrincipal/APropos/a_propos.tscn")
-const DOSSIER := "res://Scenes/MenuPrincipal/APropos/"
-const SCENE_MENU_PRINCIPAL := "res://Scenes/MenuPrincipal/menu_principal.tscn"
+const SCENE_A_PROPOS = preload("res://scenes/menu_principal/a_propos/a_propos.tscn")
+const DOSSIER := "res://scenes/menu_principal/a_propos/"
+const SCENE_MENU_PRINCIPAL := "res://scenes/menu_principal/menu_principal.tscn"
 const RACINE_TEST := "tests/test_a_propos"
 const CARTES := "PanneauCredits/HBoxContainer/VBox/VBoxCorps/"
 

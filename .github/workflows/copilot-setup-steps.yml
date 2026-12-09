@@ -1,0 +1,55 @@
+name: Préparation de Copilot
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/copilot-setup-steps.yml
+  pull_request:
+    paths:
+      - .github/workflows/copilot-setup-steps.yml
+
+jobs:
+  copilot-setup-steps:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v6
+
+      - name: Installer Godot et les extensions
+        shell: bash
+        run: |
+          set -euo pipefail
+          install_dir="$RUNNER_TEMP/copilot-godot"
+          mkdir -p "$install_dir" sources/addons/gut sources/addons/SharePlugin sources/addons/GMPShared
+
+          curl --fail --location --retry 3 \
+            https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip \
+            --output "$install_dir/godot.zip"
+          echo "cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4  $install_dir/godot.zip" | sha256sum --check
+          unzip -q "$install_dir/godot.zip" -d "$install_dir"
+          mv "$install_dir/Godot_v4.7.2-stable_linux.x86_64" "$install_dir/godot"
+          chmod +x "$install_dir/godot"
+          echo "$install_dir" >> "$GITHUB_PATH"
+
+          curl --fail --location --retry 3 \
+            https://github.com/bitwes/Gut/archive/aeb5d4f3f7f0a6c9b5e178876d6c99b791fda605.zip \
+            --output "$install_dir/gut.zip"
+          echo "840382c1f3170ad9f039f4bbbcf94c922547792ea290227ec09c7b509e899d58  $install_dir/gut.zip" | sha256sum --check
+          unzip -q "$install_dir/gut.zip" -d "$install_dir"
+          cp -a "$install_dir/Gut-aeb5d4f3f7f0a6c9b5e178876d6c99b791fda605/addons/gut/." sources/addons/gut/
+
+          curl --fail --location --retry 3 \
+            https://github.com/godot-mobile-plugins/godot-share/releases/download/v6.0/SharePlugin-Android-v6.0.zip \
+            --output "$install_dir/share.zip"
+          echo "65ca3908665fec7bc31457cb2d3c23275dda72037d4fbe16f34ce26678bd9d4a  $install_dir/share.zip" | sha256sum --check
+          unzip -q "$install_dir/share.zip" -d "$install_dir/share"
+          cp -a "$install_dir/share/res/addons/SharePlugin/." sources/addons/SharePlugin/
+          cp -a "$install_dir/share/res/addons/GMPShared/." sources/addons/GMPShared/
+
+          "$install_dir/godot" --version
+          test -f sources/addons/gut/gut_cmdln.gd
+          test -f sources/addons/SharePlugin/plugin.cfg
+          test -f sources/addons/GMPShared/GmpLogger.gd

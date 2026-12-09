@@ -2,7 +2,7 @@
 
 Type : UI
 
-Fichier principal : `sources/Scenes/MenuPrincipal/Campagne/MenuCampagne/menu_campagne.gd`
+Fichier principal : `sources/scenes/menu_principal/campagne/menu_campagne/menu_campagne.gd`
 
 ## Rôle
 

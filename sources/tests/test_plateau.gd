@@ -1,6 +1,6 @@
 extends GutTest
 
-const SCENE_PLATEAU = preload("res://Scenes/MenuPrincipal/Campagne/GamePlay/Plateau/plateau.tscn")
+const SCENE_PLATEAU = preload("res://scenes/menu_principal/campagne/game_play/plateau/plateau.tscn")
 const RACINE_TEST = "tests/test_plateau"
 
 var plateau: Plateau

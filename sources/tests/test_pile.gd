@@ -1,6 +1,6 @@
 extends GutTest
 
-const SCENE_PILE = preload("res://Scenes/MenuPrincipal/Campagne/GamePlay/Plateau/Pile/pile.tscn")
+const SCENE_PILE = preload("res://scenes/menu_principal/campagne/game_play/plateau/pile/pile.tscn")
 
 var decodeur := PlateauDecodeurService.new()
 

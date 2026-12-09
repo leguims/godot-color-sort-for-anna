@@ -2,7 +2,7 @@
 
 Type : Service
 
-Fichier principal : `sources/Singletons/stats_service.gd`
+Fichier principal : `sources/singletons/stats_service.gd`
 
 ## Rôle
 

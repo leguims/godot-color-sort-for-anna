@@ -5,7 +5,7 @@ var configuration_initiale: Dictionary
 
 func before_each():
 	configuration_initiale = SauvegardeConfigurationService.configuration_du_jeu.duplicate(true)
-	service = partial_double(load("res://Singletons/vibration_service.gd")).new()
+	service = partial_double(load("res://singletons/vibration_service.gd")).new()
 	add_child_autofree(service)
 
 func after_each():

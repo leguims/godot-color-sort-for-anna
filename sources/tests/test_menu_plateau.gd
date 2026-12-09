@@ -1,7 +1,7 @@
 extends GutTest
 
-const SCENE_MENU_PLATEAU = preload("res://Scenes/MenuPrincipal/Campagne/GamePlay/Classique/menu_plateau_classique.tscn")
-const SCENE_MENU_QPG = preload("res://Scenes/MenuPrincipal/Campagne/GamePlay/QuiPerdGagne/menu_plateau_qui_perd_gagne.tscn")
+const SCENE_MENU_PLATEAU = preload("res://scenes/menu_principal/campagne/game_play/classique/menu_plateau_classique.tscn")
+const SCENE_MENU_QPG = preload("res://scenes/menu_principal/campagne/game_play/qui_perd_gagne/menu_plateau_qui_perd_gagne.tscn")
 const RACINE_TEST := "tests/test_menu_plateau"
 
 var sauvegarde_joueur_initiale: Dictionary
@@ -333,11 +333,11 @@ func test_le_bouton_menu_principal_charge_le_menu_principal() -> void:
 	await wait_process_frames(3)
 
 	assert_not_null(get_tree().current_scene)
-	assert_eq(get_tree().current_scene.scene_file_path, "res://Scenes/MenuPrincipal/menu_principal.tscn")
+	assert_eq(get_tree().current_scene.scene_file_path, "res://scenes/menu_principal/menu_principal.tscn")
 
 func test_le_bouton_statistiques_charge_la_scene_statistiques() -> void:
 	menu.get_node("BandeauMenu/BoutonStatistiques").emit_signal("pressed")
 	await wait_process_frames(3)
 
 	assert_not_null(get_tree().current_scene)
-	assert_eq(get_tree().current_scene.scene_file_path, "res://Scenes/MenuPrincipal/Campagne/Statistiques/statistiques.tscn")
+	assert_eq(get_tree().current_scene.scene_file_path, "res://scenes/menu_principal/campagne/statistiques/statistiques.tscn")

@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Range les couleurs pour Anna mon amour - V1.0.x - Next Release"
 config/description="Jeu de tri de jeton de couleurs pour Anna mon amour."
-run/main_scene="res://Scenes/MenuPrincipal/menu_principal.tscn"
+run/main_scene="res://scenes/menu_principal/menu_principal.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 boot_splash/stretch_mode=0
 config/icon="res://icon_128x128.svg"
@@ -20,20 +20,20 @@ config/windows_native_icon="res://icon.ico"
 
 [autoload]
 
-LogService="*res://Singletons/log_service.gd"
-FichiersJsonService="*res://Singletons/Sauvegarde/fichiers_json_service.gd"
-SauvegardeBddPlateauxService="*res://Singletons/Sauvegarde/bdd_plateaux_service.gd"
-SauvegardeListeJoueursService="*res://Singletons/Sauvegarde/liste_joueurs_service.gd"
-SauvegardeBddJoueursService="*res://Singletons/Sauvegarde/bdd_joueurs_service.gd"
-SauvegardeTableauDesScoresService="*res://Singletons/Sauvegarde/tableau_scores_service.gd"
-SauvegardeConfigurationService="*res://Singletons/Sauvegarde/configuration_service.gd"
-AudioService="*res://Singletons/audio_service.gd"
-StatsService="*res://Singletons/stats_service.gd"
-ScoreService="*res://Singletons/score_service.gd"
-ProgressionCampagneService="*res://Singletons/progression_campagne_service.gd"
-VibrationService="*res://Singletons/vibration_service.gd"
-ShareService="*res://Singletons/share_service.gd"
-PartagePerformancesImportService="*res://Singletons/partage_performances_import_service.gd"
+LogService="*res://singletons/log_service.gd"
+FichiersJsonService="*res://singletons/sauvegarde/fichiers_json_service.gd"
+SauvegardeBddPlateauxService="*res://singletons/sauvegarde/bdd_plateaux_service.gd"
+SauvegardeListeJoueursService="*res://singletons/sauvegarde/liste_joueurs_service.gd"
+SauvegardeBddJoueursService="*res://singletons/sauvegarde/bdd_joueurs_service.gd"
+SauvegardeTableauDesScoresService="*res://singletons/sauvegarde/tableau_scores_service.gd"
+SauvegardeConfigurationService="*res://singletons/sauvegarde/configuration_service.gd"
+AudioService="*res://singletons/audio_service.gd"
+StatsService="*res://singletons/stats_service.gd"
+ScoreService="*res://singletons/score_service.gd"
+ProgressionCampagneService="*res://singletons/progression_campagne_service.gd"
+VibrationService="*res://singletons/vibration_service.gd"
+ShareService="*res://singletons/share_service.gd"
+PartagePerformancesImportService="*res://singletons/partage_performances_import_service.gd"
 BoutonDelai="*uid://snyv8wfasy1f"
 
 [display]

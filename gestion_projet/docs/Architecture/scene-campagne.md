@@ -2,7 +2,7 @@
 
 Type : Scene
 
-Fichier principal : `sources/Scenes/MenuPrincipal/Campagne/campagne.gd`
+Fichier principal : `sources/scenes/menu_principal/campagne/campagne.gd`
 
 ## Rôle
 

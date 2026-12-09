@@ -1,7 +1,7 @@
 extends GutTest
 
-const SCENE_MENU = preload("res://Scenes/MenuPrincipal/menu_principal.tscn")
-const SCENE_SCORES = preload("res://Scenes/MenuPrincipal/Scores/scores.tscn")
+const SCENE_MENU = preload("res://scenes/menu_principal/menu_principal.tscn")
+const SCENE_SCORES = preload("res://scenes/menu_principal/scores/scores.tscn")
 const RACINE_TEST := "tests/test_menu_principal"
 const LIGNES := "LowerFlow/CenterConfiguration/Configuration/Lignes/"
 const ZONE_JOUEURS := "LowerFlow/PlayerSection/PlayerScroll/PlayersCenter/PlayerArea"
@@ -444,8 +444,8 @@ func test_confirmer_la_suppression_retire_le_joueur_et_preserve_le_dernier() -> 
 	assert_eq(int(scores_persistants[0].get("score")), 50)
 	assert_eq(int(scores_persistants[0].get("rang")), 1)
 	var ecran_scores: Control = add_child_autofree(SCENE_SCORES.instantiate())
-	assert_eq(ecran_scores.get_node("ClassementDynamique").get_child(0).get_node("Rang1/Nom").text, "Bob")
-	assert_eq(ecran_scores.get_node("ClassementDynamique").get_child(1).get_node("Rang2/Nom").text, "")
+	assert_eq(ecran_scores.get_node("Classement/Top1/Top1/Nom").text, "Bob")
+	assert_eq(ecran_scores.get_node("Classement/TopN/Top2/Nom").text, "")
 
 	var derniere_carte: Control = menu.player_buttons["Bob"]
 	assert_null(derniere_carte.get_node("Campagne/Effacer").icon)
@@ -516,14 +516,14 @@ func test_bouton_scores_charge_l_ecran_des_scores() -> void:
 
 	menu.get_node("LowerFlow/Scores/ScoresButton").emit_signal("pressed")
 
-	assert_eq(await _scene_apres_changement(), "res://Scenes/MenuPrincipal/Scores/scores.tscn")
+	assert_eq(await _scene_apres_changement(), "res://scenes/menu_principal/scores/scores.tscn")
 
 func test_bouton_a_propos_charge_l_ecran_a_propos() -> void:
 	var menu := _menu()
 
 	menu.get_node("LowerFlow/Apropos/AProposButton").emit_signal("pressed")
 
-	assert_eq(await _scene_apres_changement(), "res://Scenes/MenuPrincipal/APropos/a_propos.tscn")
+	assert_eq(await _scene_apres_changement(), "res://scenes/menu_principal/a_propos/a_propos.tscn")
 
 func test_joueur_avec_campagne_en_cours_ouvre_la_campagne() -> void:
 	_declarer_joueur("Alice", 0, false)
@@ -532,7 +532,7 @@ func test_joueur_avec_campagne_en_cours_ouvre_la_campagne() -> void:
 
 	_bouton_joueur(menu, "Alice").emit_signal("pressed")
 
-	assert_eq(await _scene_apres_changement(), "res://Scenes/MenuPrincipal/Campagne/campagne.tscn")
+	assert_eq(await _scene_apres_changement(), "res://scenes/menu_principal/campagne/campagne.tscn")
 
 func test_joueur_avec_campagne_terminee_ouvre_les_statistiques() -> void:
 	_declarer_joueur("Alice", 0, true)
@@ -541,7 +541,7 @@ func test_joueur_avec_campagne_terminee_ouvre_les_statistiques() -> void:
 
 	_bouton_joueur(menu, "Alice").emit_signal("pressed")
 
-	assert_eq(await _scene_apres_changement(), "res://Scenes/MenuPrincipal/Campagne/Statistiques/statistiques.tscn")
+	assert_eq(await _scene_apres_changement(), "res://scenes/menu_principal/campagne/statistiques/statistiques.tscn")
 
 func test_joueur_inconnu_ne_change_pas_de_scene() -> void:
 	var menu := _menu()

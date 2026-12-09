@@ -2,7 +2,7 @@
 
 Type : Gameplay
 
-Fichier principal : `sources/Scenes/MenuPrincipal/Campagne/GamePlay/QuiPerdGagne/qui_perd_gagne.gd`
+Fichier principal : `sources/scenes/menu_principal/campagne/game_play/qui_perd_gagne/qui_perd_gagne.gd`
 
 ## Rôle
 

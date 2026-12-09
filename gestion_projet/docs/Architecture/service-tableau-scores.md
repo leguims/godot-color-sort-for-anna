@@ -2,7 +2,7 @@
 
 Type : Service de sauvegarde
 
-Fichier principal : `sources/Singletons/Sauvegarde/tableau_scores_service.gd`
+Fichier principal : `sources/singletons/sauvegarde/tableau_scores_service.gd`
 
 ## Rôle
 

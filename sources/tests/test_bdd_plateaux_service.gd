@@ -18,7 +18,7 @@ func before_all():
 
 func before_each():
 	_nettoyer_fichiers_utilisateur()
-	singleton = add_child_autofree(load("res://Singletons/Sauvegarde/bdd_plateaux_service.gd").new())
+	singleton = add_child_autofree(load("res://singletons/sauvegarde/bdd_plateaux_service.gd").new())
 	singleton.niveaux_campagne.clear()
 
 func after_each():
@@ -150,7 +150,7 @@ func test_ready_charge_la_campagne_reelle_du_jeu_sans_erreur():
 	# Smoke test : reconstruire un service "frais" avec le chemin par défaut
 	# ("res://campagne.json", le vrai fichier du jeu) pour vérifier qu'il n'y
 	# a pas de régression de chargement au démarrage réel.
-	var service_reel = add_child_autofree(load("res://Singletons/Sauvegarde/bdd_plateaux_service.gd").new())
+	var service_reel = add_child_autofree(load("res://singletons/sauvegarde/bdd_plateaux_service.gd").new())
 	await get_tree().process_frame
 
 	assert_eq(service_reel.chemin_campagne, "res://campagne.json")

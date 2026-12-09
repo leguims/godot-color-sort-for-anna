@@ -20,7 +20,7 @@ class FauxPartage extends Node:
 var service
 
 func before_each():
-	service = add_child_autofree(load("res://Singletons/share_service.gd").new())
+	service = add_child_autofree(load("res://singletons/share_service.gd").new())
 	watch_signals(service)
 
 func _installer_faux_partage() -> FauxPartage:

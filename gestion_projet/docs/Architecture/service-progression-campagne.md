@@ -2,7 +2,7 @@
 
 Type : Service
 
-Fichier principal : `sources/Singletons/progression_campagne_service.gd`
+Fichier principal : `sources/singletons/progression_campagne_service.gd`
 
 ## Rôle
 

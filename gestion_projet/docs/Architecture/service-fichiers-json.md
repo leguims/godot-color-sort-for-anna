@@ -2,7 +2,7 @@
 
 Type : Service technique
 
-Fichier principal : `sources/Singletons/Sauvegarde/fichiers_json_service.gd`
+Fichier principal : `sources/singletons/sauvegarde/fichiers_json_service.gd`
 
 ## Rôle
 

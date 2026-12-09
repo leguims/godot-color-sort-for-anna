@@ -2,7 +2,7 @@
 
 Type : UI
 
-Fichier principal : `sources/Scenes/MenuPrincipal/Clavier/clavier.gd`
+Fichier principal : `sources/scenes/menu_principal/clavier/clavier.gd`
 
 ## Rôle
 

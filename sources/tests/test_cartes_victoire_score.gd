@@ -1,14 +1,14 @@
 extends GutTest
 
-const DOSSIER := "res://Scenes/MenuPrincipal/Campagne/GamePlay/Commun/"
+const DOSSIER := "res://scenes/menu_principal/campagne/game_play/commun/"
 const SCENE_1_ITEM = preload(DOSSIER + "carte_victoire_score_1_items.tscn")
 const SCENE_2_ITEMS = preload(DOSSIER + "carte_victoire_score_2_items.tscn")
 const SCENE_3_ITEMS = preload(DOSSIER + "carte_victoire_score_3_items.tscn")
 const SCENE_4_ITEMS = preload(DOSSIER + "carte_victoire_score_4_items.tscn")
 const SCENE_POINTS = preload(DOSSIER + "carte_victoire_score_points.tscn")
 const SCENE_RATIO = preload(DOSSIER + "carte_victoire_score_ratio_2_items.tscn")
-const SCENE_ARC = preload(DOSSIER + "ArcProgressBar/ArcProgressBar.tscn")
-const LOGO_PAR_DEFAUT := "res://Art/UI/Gameplay/Commun/victoire_temps.png"
+const SCENE_ARC = preload(DOSSIER + "arc_progress_bar/arc_progress_bar.tscn")
+const LOGO_PAR_DEFAUT := "res://art/ui/gameplay/commun/victoire_temps.png"
 
 func _scenes_a_items() -> Array:
 	return [
@@ -48,7 +48,7 @@ func test_titre_apres_l_entree_dans_l_arbre_met_a_jour_le_label() -> void:
 		assert_eq(carte._titre, "Autre titre")
 
 func test_logo_change_la_texture_et_memorise_le_chemin() -> void:
-	var chemin := "res://Art/UI/Gameplay/Commun/victoire_ratio.png"
+	var chemin := "res://art/ui/gameplay/commun/victoire_ratio.png"
 	if not ResourceLoader.exists(chemin):
 		chemin = LOGO_PAR_DEFAUT
 	for cas in _scenes_a_items():

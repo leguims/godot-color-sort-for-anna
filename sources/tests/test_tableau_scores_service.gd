@@ -1,6 +1,7 @@
 extends GutTest
 
 var service
+var liste_des_joueurs_initiale: Array
 const RACINE_TEST = "tests/test_tableau_scores_service"
 
 func _nettoyer_fichier_scores() -> void:
@@ -13,7 +14,7 @@ func _creer_service(scores = null):
 	_nettoyer_fichier_scores()
 	if scores != null:
 		FichiersJsonService.write_json_file("scores.json", scores)
-	service = add_child_autofree(load("res://Singletons/Sauvegarde/tableau_scores_service.gd").new())
+	service = add_child_autofree(load("res://singletons/sauvegarde/tableau_scores_service.gd").new())
 	return service
 
 func _assert_score_eq(score_actuel : Dictionary, score_attendu : Dictionary) -> void:
@@ -30,8 +31,16 @@ func _assert_liste_scores_eq(liste_actuelle : Array, liste_attendue : Array) -> 
 func before_each():
 	FichiersJsonService.definir_racine_utilisateur(RACINE_TEST)
 	_nettoyer_fichier_scores()
+	liste_des_joueurs_initiale = SauvegardeListeJoueursService.liste_des_joueurs.duplicate(true)
+	SauvegardeListeJoueursService.liste_des_joueurs = [
+		{"indice": 0, "nom": "Alain Konu", "fichier_sauvegarde": "joueur_0.json"},
+		{"indice": 1, "nom": "Alice", "fichier_sauvegarde": "joueur_1.json"},
+		{"indice": 2, "nom": "Bob", "fichier_sauvegarde": "joueur_2.json"},
+		{"indice": 3, "nom": "Charlie", "fichier_sauvegarde": "joueur_3.json"}
+	]
 
 func after_each():
+	SauvegardeListeJoueursService.liste_des_joueurs = liste_des_joueurs_initiale
 	_nettoyer_fichier_scores()
 	FichiersJsonService.reinitialiser_racine_utilisateur()
 
@@ -59,6 +68,29 @@ func test_ready_charge_le_fichier_existant():
 
 	_assert_liste_scores_eq(service.liste_des_scores, scores)
 	_assert_liste_scores_eq(_lire_fichier_scores(), scores)
+
+func test_ready_supprime_les_scores_orphelins_et_persiste_les_rangs():
+	var scores = [
+		{"nom": "Inconnu", "rang": 1, "score": 3000, "score_txt": "3.000"},
+		{"nom": " alice ", "rang": 2, "score": 2500, "score_txt": "2.500"},
+		{"nom": "Bob", "rang": 3, "score": 1000, "score_txt": "1.000"},
+		{"nom": "Autre", "rang": 4, "score": 500, "score_txt": "500"}
+	]
+	var scores_attendus = [
+		{"nom": " alice ", "rang": 1, "score": 2500, "score_txt": "2.500"},
+		{"nom": "Bob", "rang": 2, "score": 1000, "score_txt": "1.000"}
+	]
+
+	_creer_service(scores)
+
+	_assert_liste_scores_eq(service.liste_des_scores, scores_attendus)
+	_assert_liste_scores_eq(_lire_fichier_scores(), scores_attendus)
+
+func test_ready_persiste_un_classement_vide_si_tous_les_scores_sont_orphelins():
+	_creer_service([{"nom": "Inconnu", "rang": 1, "score": 100, "score_txt": "100"}])
+
+	assert_eq(service.liste_des_scores, [])
+	assert_eq(_lire_fichier_scores(), [])
 
 func test_retourner_le_joueur_et_le_joueur_existe_gerent_present_et_absent():
 	_creer_service([

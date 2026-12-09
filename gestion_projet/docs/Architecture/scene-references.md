@@ -2,7 +2,7 @@
 
 Type : UI
 
-Fichier principal : `sources/Scenes/MenuPrincipal/References/retour_menu_principal.gd`
+Fichier principal : `sources/scenes/menu_principal/references/retour_menu_principal.gd`
 
 ## Rôle
 

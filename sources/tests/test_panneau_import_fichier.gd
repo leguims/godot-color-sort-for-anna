@@ -1,6 +1,6 @@
 extends GutTest
 
-const PANNEAU_IMPORT := preload("res://Scenes/MenuPrincipal/PanneauImportFichier/panneau_import_fichier.tscn")
+const PANNEAU_IMPORT := preload("res://scenes/menu_principal/panneau_import_fichier/panneau_import_fichier.tscn")
 
 func test_importable_exige_un_joueur_et_une_campagne_complete() -> void:
 	var service = get_node("/root/PartagePerformancesImportService")

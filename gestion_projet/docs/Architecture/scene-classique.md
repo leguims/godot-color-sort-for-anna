@@ -2,7 +2,7 @@
 
 Type : Gameplay
 
-Fichier principal : `sources/Scenes/MenuPrincipal/Campagne/GamePlay/Classique/classique.gd`
+Fichier principal : `sources/scenes/menu_principal/campagne/game_play/classique/classique.gd`
 
 ## Rôle
 

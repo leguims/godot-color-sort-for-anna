@@ -1,0 +1,120 @@
+[gd_scene format=3 uid="uid://c40x8q2ijiqsa"]
+
+[ext_resource type="Script" uid="uid://k437fgw7w4ly" path="res://scenes/menu_principal/carte_joueur_campagne.gd" id="1_ci7vj"]
+[ext_resource type="Texture2D" uid="uid://dbaelf5h25ymk" path="res://art/ui/menu_principal/poubelle.svg" id="2_1syls"]
+[ext_resource type="Texture2D" uid="uid://wijr3r73fu6t" path="res://art/ui/menu_principal/avatar_anna_32x32.png" id="3_fq4ot"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_c01oa"]
+bg_color = Color(1, 0.972549, 0.92941177, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.92941177, 0.7882353, 0.64705884, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[node name="CarteJoueurCampagne" type="Control" unique_id=17095442]
+custom_minimum_size = Vector2(260, 37)
+layout_mode = 3
+anchors_preset = 0
+size_flags_horizontal = 4
+script = ExtResource("1_ci7vj")
+
+[node name="Panel" type="Panel" parent="." unique_id=52683535]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_c01oa")
+
+[node name="Campagne" type="HBoxContainer" parent="." unique_id=300705849]
+custom_maximum_size = Vector2(260, 37)
+layout_mode = 0
+offset_right = 264.0
+offset_bottom = 37.0
+
+[node name="Effacer" type="Button" parent="Campagne" unique_id=1232215377]
+custom_minimum_size = Vector2(37, 37)
+custom_maximum_size = Vector2(37, 37)
+layout_mode = 2
+icon = ExtResource("2_1syls")
+flat = true
+expand_icon = true
+
+[node name="Avatar" type="TextureRect" parent="Campagne" unique_id=1425911167]
+custom_minimum_size = Vector2(32, 32)
+custom_maximum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("3_fq4ot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Jouer" type="Button" parent="Campagne" unique_id=925062695]
+custom_minimum_size = Vector2(223, 37)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.039215688, 0.15294118, 0.3019608, 1)
+theme_override_colors/font_focus_color = Color(0.039215688, 0.15294118, 0.3019608, 1)
+theme_override_colors/font_pressed_color = Color(0.039215688, 0.15294118, 0.3019608, 1)
+theme_override_colors/font_hover_color = Color(0.039215688, 0.15294118, 0.3019608, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.039215688, 0.15294118, 0.3019608, 1)
+theme_override_font_sizes/font_size = 17
+text = "Anna d'Amour"
+flat = true
+alignment = 0
+
+[node name="Confirmation" type="HBoxContainer" parent="." unique_id=23142223]
+visible = false
+custom_maximum_size = Vector2(260, 37)
+layout_mode = 0
+offset_right = 260.0
+offset_bottom = 37.0
+
+[node name="Effacer" type="Button" parent="Confirmation" unique_id=945329769]
+custom_minimum_size = Vector2(37, 37)
+custom_maximum_size = Vector2(37, 37)
+layout_mode = 2
+icon = ExtResource("2_1syls")
+flat = true
+expand_icon = true
+
+[node name="Espace1" type="Label" parent="Confirmation" unique_id=976814367]
+custom_minimum_size = Vector2(20, 0)
+layout_mode = 2
+
+[node name="Annuler" type="Button" parent="Confirmation" unique_id=942730526]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.1882353, 0.1882353, 0.1882353, 1)
+theme_override_colors/font_focus_color = Color(0.1882353, 0.1882353, 0.1882353, 1)
+theme_override_colors/font_pressed_color = Color(0.1882353, 0.1882353, 0.1882353, 1)
+theme_override_colors/font_hover_color = Color(0.1882353, 0.1882353, 0.1882353, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.1882353, 0.1882353, 0.1882353, 1)
+text = "Annuler"
+flat = true
+expand_icon = true
+
+[node name="Espace2" type="Label" parent="Confirmation" unique_id=950198703]
+custom_minimum_size = Vector2(20, 0)
+layout_mode = 2
+
+[node name="Confirmer" type="Button" parent="Confirmation" unique_id=903920691]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84313726, 0.07450981, 0.07450981, 1)
+theme_override_colors/font_focus_color = Color(0.84313726, 0.07450981, 0.07450981, 1)
+theme_override_colors/font_pressed_color = Color(0.84313726, 0.07450981, 0.07450981, 1)
+theme_override_colors/font_hover_color = Color(0.84313726, 0.07450981, 0.07450981, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.84313726, 0.07450981, 0.07450981, 1)
+text = "Confirmer"
+flat = true
+expand_icon = true
+
+[connection signal="pressed" from="Campagne/Effacer" to="." method="_on_effacer_pressed"]
+[connection signal="pressed" from="Campagne/Jouer" to="." method="_on_jouer_pressed"]
+[connection signal="pressed" from="Confirmation/Annuler" to="." method="_on_annuler_pressed"]
+[connection signal="pressed" from="Confirmation/Confirmer" to="." method="_on_confirmer_pressed"]

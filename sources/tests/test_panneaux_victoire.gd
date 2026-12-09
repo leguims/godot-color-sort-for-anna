@@ -1,6 +1,6 @@
 extends GutTest
 
-const DOSSIER := "res://Scenes/MenuPrincipal/Campagne/GamePlay/Commun/"
+const DOSSIER := "res://scenes/menu_principal/campagne/game_play/commun/"
 const SCENE_DEFAITE = preload(DOSSIER + "panneau_defaite.tscn")
 const SCENE_PLATEAU = preload(DOSSIER + "panneau_victoire_plateau.tscn")
 const SCENE_NIVEAU = preload(DOSSIER + "panneau_victoire_niveau.tscn")
