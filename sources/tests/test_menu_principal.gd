@@ -306,6 +306,11 @@ func test_liste_vide_aucun_bouton() -> void:
 	assert_eq(menu.player_buttons.size(), 0)
 	assert_eq(menu.get_node(ZONE_JOUEURS).get_child_count(), 0)
 
+func test_defilement_tactile_de_la_liste_est_reactif() -> void:
+	var menu := _menu()
+
+	assert_eq(menu.get_node("LowerFlow/PlayerSection/PlayerScroll").scroll_deadzone, 5)
+
 func test_recharger_les_joueurs_ne_duplique_pas_les_boutons() -> void:
 	_declarer_joueur("Alice", 0, false)
 	var menu := _menu()

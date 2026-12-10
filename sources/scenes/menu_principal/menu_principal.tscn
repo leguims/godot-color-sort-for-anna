@@ -253,6 +253,7 @@ text = "JOUEURS"
 layout_mode = 2
 horizontal_scroll_mode = 0
 vertical_scroll_mode = 3
+scroll_deadzone = 5
 
 [node name="PlayersCenter" type="CenterContainer" parent="LowerFlow/PlayerSection/PlayerScroll" unique_id=673547667]
 custom_minimum_size = Vector2(305, 0)
