@@ -555,6 +555,10 @@ func enregistrement_campagne_terminer_campagne() -> void:
 
 func enregistrement_campagne_modifier_score_fin_campagne(score : int) -> void:
 	var campagne_courante = enregistrement_campagne_lire_derniere_campagne()
+	enregistrement_campagne_modifier_score_fin_campagne_particulier(campagne_courante, score)
+
+func enregistrement_campagne_modifier_score_fin_campagne_particulier(campagne_courante : Dictionary, score : int) -> void:
+	"Modifie le score de fin de campagne fourni et enregistre la sauvegarde."
 	if campagne_courante:
 		if 'score' not in campagne_courante:
 			campagne_courante['score'] = {}

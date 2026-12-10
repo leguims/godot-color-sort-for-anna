@@ -169,12 +169,14 @@ func calculer_score_ratio_reussite(difficulte: int, ratio_reussite: int) -> int:
 	return roundi(50 * difficulte ** 1.35 * (ratio_reussite / 100.))
 
 func calculer_score_niveau(niveau : Dictionary) -> int:
-	"Calcule le score à partir des difficultés des plateaux réussis."
+	"Calcule le score à partir des difficultés des plateaux réussis, pondérée par le ratio de réalisation."
 	var somme_difficultes = 0
+	var nom_niveau = niveau.get("niveau", "")
 	for plateau in SauvegardeBddJoueursService.enregistrement_campagne_lire_plateaux(niveau):
 		if SauvegardeBddJoueursService.enregistrement_campagne_lire_statut_plateau(plateau) == 'reussi':
 			somme_difficultes += SauvegardeBddJoueursService.enregistrement_campagne_lire_difficulte_plateau_particulier(plateau)
-	return 50 * somme_difficultes
+	var ratio_plateaux_realises_niveau = StatsService.taux_de_realisation_des_plateaux_pour_niveau(nom_niveau)
+	return roundi(50 * somme_difficultes * ratio_plateaux_realises_niveau ** 3)
 
 func mettre_a_jour_score_niveau() -> Dictionary:
 	"Calculer le score suite à un niveau achevé"
@@ -190,30 +192,43 @@ func mettre_a_jour_score_niveau() -> Dictionary:
 		return {'type':'niveau',
 				'longueur': niveau_longueur_totale,
 				'points': bonus_niveau}
-	return{}
+	return {}
+
+func calculer_score_niveau_parfait(score_niveau : int) -> int:
+	"Calcule le bonus de score du niveau parfait à partir du score du niveau."
+	return 4 * score_niveau
 
 func mettre_a_jour_score_niveau_parfait() -> Dictionary:
 	"Calculer le score suite à un niveau parfaitement achevé (sans détour)"
 	var bonus_niveau_parfait = 0
+	var nom_niveau = SauvegardeBddJoueursService.enregistrement_campagne_lire_nom_dernier_niveau()
 	if not SauvegardeBddJoueursService.enregistrement_campagne_niveau_en_cours() \
-		and SauvegardeBddJoueursService.enregistrement_campagne_lire_ratio_reussite_niveau() == 100:
+		and SauvegardeBddJoueursService.enregistrement_campagne_lire_ratio_reussite_niveau() == 100 \
+		and StatsService.taux_de_realisation_des_plateaux_pour_niveau(nom_niveau) == 1.:
 		var nom_joueur = SauvegardeBddJoueursService.lire_nom_joueur()
-		bonus_niveau_parfait = SauvegardeBddJoueursService.enregistrement_campagne_lire_score_dernier_niveau()
+		var niveau = SauvegardeBddJoueursService.enregistrement_campagne_lire_dernier_niveau()
+		var score_niveau = calculer_score_niveau(niveau)
+		bonus_niveau_parfait = calculer_score_niveau_parfait(score_niveau)
 		SauvegardeBddJoueursService.enregistrement_campagne_modifier_score_niveau_parfait(bonus_niveau_parfait)
 		SauvegardeTableauDesScoresService.incrementer_score_joueur(nom_joueur, bonus_niveau_parfait)
 		return {'type':'niveau_parfait',
-				'bonus': 'x2',
+				'bonus': 'x5', # x5 = score_niveau + 4 x score_niveau
 				'points': bonus_niveau_parfait}
 	return{}
 
+func calculer_score_campagne(ratio_reussite : float, ratio_plateaux_realises : float) -> int:
+	"Calcule le bonus de score du niveau parfait à partir du score du niveau."
+	return roundi(FIN_CAMPAGNE * ratio_reussite * ratio_plateaux_realises ** 6)
+
 func mettre_a_jour_score_campagne() -> Dictionary:
-	"Calculer le score suite à la campagne achevée"
+	"Calculer le score suite à la campagne achevée, pondérée par le ratio de réalisation au cube."
 	var bonus_campagne = 0
 	if SauvegardeBddJoueursService.campagne_la_campagne_est_terminee():
 		var nom_joueur = SauvegardeBddJoueursService.lire_nom_joueur()
 		var ratio_reussite = StatsService.campagne_taux_reussite()
 		var ratio_plateaux_realises = StatsService.plateau_taux_de_realisation()
-		bonus_campagne = roundi(FIN_CAMPAGNE * ratio_reussite * ratio_plateaux_realises)
+		# Le 'ratio_plateaux_realises' est elevé au cube pour pénaliser fortement les plateaux passés
+		bonus_campagne = calculer_score_campagne(ratio_reussite, ratio_plateaux_realises)
 		SauvegardeBddJoueursService.enregistrement_campagne_modifier_score_fin_campagne(bonus_campagne)
 		SauvegardeTableauDesScoresService.incrementer_score_joueur(nom_joueur, bonus_campagne)
 		return {'type':'campagne',

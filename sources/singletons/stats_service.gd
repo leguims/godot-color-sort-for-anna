@@ -49,6 +49,9 @@ func campagne_temps_total_en_s() -> float:
 func campagne_taux_reussite() -> float:
 	return taux_de_reussite_des_plateaux_reussis()
 
+func campagne_taux_reussite_campagne_particuliere(campagne : Dictionary) -> float:
+	return taux_de_reussite_des_plateaux_reussis_campagne_particuliere(campagne)
+
 func campagne_serie_max_reussite() -> int:
 	return serie_de_victoire_maximum()
 
@@ -59,9 +62,6 @@ func niveau_taux_completion() -> float:
 
 func niveau_terminees() -> int:
 	return nombre_niveaux_termines()
-
-func niveau_longueur_max() -> int:
-	return longueur_max_niveau_termine()
 
 func niveau_taux_reussite_infos() -> Dictionary:
 	"Niveaux taux de réussite : min, max et longueur"
@@ -80,6 +80,9 @@ func plateau_taux_de_reussite_de_plateaux_reussis() -> float:
 
 func plateau_taux_de_realisation() -> float:
 	return taux_de_realisation_des_plateaux()
+
+func plateau_taux_de_realisation_campagne_particuliere(campagne : Dictionary) -> float:
+	return taux_de_realisation_des_plateaux_campagne_particuliere(campagne)
 
 func plateau_temps_moyen_en_s() -> float:
 	return plateau_le_temps_moyen_en_s()
@@ -160,7 +163,7 @@ func qui_perd_gagne_plus_galere_infos() -> Dictionary:
 # ####################
 # Calculs Statistiques
 func detail_score_cumule() -> Dictionary:
-	"Taux de complétion de l'ascension en cours"
+	"Declinaison du score sur differents themes"
 	var joueur = SauvegardeBddJoueursService.lire_nom_joueur()
 	var date_debut_campagne = SauvegardeConfigurationService.lire_la_date_debut_campagne_timestamp()
 	# Scores cumulés
@@ -269,6 +272,56 @@ func lire_medaille_joueur() -> String:
 	else:
 		return 'bronze'
 
+func lire_progression_medaille_joueur() -> float:
+	var valeur_niveau : int = SauvegardeBddJoueursService.enregistrement_campagne_lire_valeur_niveau_joueur()
+	var taux_reussite_campagne : float = campagne_taux_reussite()
+	var ratio_min = 0.
+	var ratio_max = 1.0
+	if valeur_niveau >= 8:
+		if taux_reussite_campagne >= 0.8:
+			# 'diamant' entre 80% et 100%
+			ratio_min = 0.8
+			ratio_max = 1.0
+		elif taux_reussite_campagne >= 0.6:
+			# 'or' entre 60% et 80%
+			ratio_min = 0.6
+			ratio_max = 0.8
+		elif taux_reussite_campagne >= 0.4:
+			# 'argent' entre 40% et 60%
+			ratio_min = 0.4
+			ratio_max = 0.6
+		else:
+			# 'bronze' entre 0% et 40%
+			ratio_min = 0.0
+			ratio_max = 0.4
+	elif valeur_niveau >= 7:
+		if taux_reussite_campagne >= 0.7:
+			# 'or' entre 70% et 100%
+			ratio_min = 0.7
+			ratio_max = 1.0
+		elif taux_reussite_campagne >= 0.5:
+			# 'argent' entre 50% et 70%
+			ratio_min = 0.5
+			ratio_max = 0.7
+		else:
+			# 'bronze' entre 0% et 50%
+			ratio_min = 0.0
+			ratio_max = 0.5
+	elif valeur_niveau >= 5:
+		if taux_reussite_campagne >= 0.6:
+			# 'argent' entre 60% et 100%
+			ratio_min = 0.6
+			ratio_max = 1.0
+		else:
+			# 'bronze' entre 0% et 60%
+			ratio_min = 0.0
+			ratio_max = 0.6
+	else:
+		# 'bronze' entre 0% et 100%
+		ratio_min = 0.0
+		ratio_max = 1.0
+	return (taux_reussite_campagne - ratio_min) / (ratio_max - ratio_min)
+
 func nombre_de_plateau_inacheves() -> int:
 	var joueur = SauvegardeBddJoueursService.lire_nom_joueur()
 	# Nombre de plateau inachevés
@@ -299,7 +352,7 @@ func nombre_de_plateaux_totaux() -> int:
 
 func taux_completion_campagne() -> float:
 	var diviseur : int = nombre_de_plateaux_totaux()
-	if not diviseur:
+	if diviseur == 0:
 		return 0.
 	return 1. * nombre_de_plateau_acheves() / nombre_de_plateaux_totaux()
 
@@ -372,8 +425,12 @@ func duree_moyenne_niveaux_terminees_en_s() -> float:
 	return duree_niveaux.get('terminees') / nnt
 
 func nombre_de_plateau_reussis_abandonnes_passes() -> Dictionary:
+	var campagne = SauvegardeBddJoueursService.enregistrement_campagne_lire_derniere_campagne()
+	return nombre_de_plateau_reussis_abandonnes_passes_campagne_particuliere(campagne)
+
+func nombre_de_plateau_reussis_abandonnes_passes_campagne_particuliere(campagne : Dictionary) -> Dictionary:
 	var joueur = SauvegardeBddJoueursService.lire_nom_joueur()
-	var date_debut_campagne = SauvegardeConfigurationService.lire_la_date_debut_campagne_timestamp()
+	var date_debut_campagne = campagne.get("date_debut", 0)
 	# Nombre de plateau reussis
 	var nb_plateaux_reussis: int = 0
 	# Nombre de plateau abandonnes et finalement reussis
@@ -386,7 +443,6 @@ func nombre_de_plateau_reussis_abandonnes_passes() -> Dictionary:
 	var nb_plateaux_abandonnes_courant: int = 0
 	# Parcourir la liste des enregistrements de la campagne
 	if SauvegardeBddJoueursService.enregistrement_campagne():
-		var campagne = SauvegardeBddJoueursService.enregistrement_campagne_lire_derniere_campagne()
 		for niveau in SauvegardeBddJoueursService.enregistrement_campagne_lire_niveaux(campagne):
 			for plateau in SauvegardeBddJoueursService.enregistrement_campagne_lire_plateaux(niveau):
 				if plateau.get("date_debut", 0) > date_debut_campagne:
@@ -417,10 +473,14 @@ func nombre_de_plateau_reussis_abandonnes_passes_pour_niveau(nom_niveau : String
 	var date_debut_campagne = SauvegardeConfigurationService.lire_la_date_debut_campagne_timestamp()
 	# Nombre de plateau reussis
 	var nb_plateaux_reussis: int = 0
-	# Nombre de plateau reussis
-	var nb_plateaux_abandonnes: int = 0
+	# Nombre de plateau abandonnes et finalement reussis
+	var nb_plateaux_reussis_abandonnes: int = 0
 	# Nombre de plateau passé
 	var nb_plateaux_passes: int = 0
+	# Nombre de plateau abandonnes et finalement passes
+	var nb_plateaux_passes_abandonnes: int = 0
+	# Nombre de plateau abandonnes courant
+	var nb_plateaux_abandonnes_courant: int = 0
 	# Parcourir la liste des enregistrements de la campagne
 	if SauvegardeBddJoueursService.enregistrement_campagne():
 		var campagne = SauvegardeBddJoueursService.enregistrement_campagne_lire_derniere_campagne()
@@ -431,19 +491,27 @@ func nombre_de_plateau_reussis_abandonnes_passes_pour_niveau(nom_niveau : String
 						if plateau.get("date_debut", 0) > date_debut_campagne:
 							if plateau.get("statut") == "reussi":
 								nb_plateaux_reussis += 1
+								nb_plateaux_reussis_abandonnes += nb_plateaux_abandonnes_courant
+								nb_plateaux_abandonnes_courant = 0
 							if plateau.get("statut") == "abandonné":
-								nb_plateaux_abandonnes += 1
+								nb_plateaux_abandonnes_courant += 1
 							if plateau.get("statut") == "passé":
 								nb_plateaux_passes += 1
+								nb_plateaux_passes_abandonnes += nb_plateaux_abandonnes_courant
+								nb_plateaux_abandonnes_courant = 0
 	LogService.log_debug("joueur:",joueur,
 						' niveau=', nom_niveau,
 						' nb_plateaux_reussis=', nb_plateaux_reussis,
-						' nb_plateaux_abandonnes=', nb_plateaux_abandonnes,
-						' nb_plateaux_passes=', nb_plateaux_passes)
-	return {'niveau': nom_niveau,
-			'reussis': nb_plateaux_reussis,
-			'abandonnes': nb_plateaux_abandonnes,
-			'passes': nb_plateaux_passes}
+						' nb_plateaux_reussis_abandonnes=', nb_plateaux_reussis_abandonnes,
+						' nb_plateaux_passes=', nb_plateaux_passes,
+						' nb_plateaux_passes_abandonnes=', nb_plateaux_passes_abandonnes)
+	return {
+		'niveau': nom_niveau,
+		'reussis': nb_plateaux_reussis,
+		'reussis_abandonnes': nb_plateaux_reussis_abandonnes,
+		'passes': nb_plateaux_passes,
+		'passes_abandonnes': nb_plateaux_passes_abandonnes
+		}
 
 func nombre_essais_de_plateaux_reussis() -> int:
 	var infos_plateaux = nombre_de_plateau_reussis_abandonnes_passes()
@@ -468,7 +536,11 @@ func nombre_de_plateaux_passes() -> int:
 	return passe
 
 func taux_de_reussite_des_plateaux_reussis() -> float:
-	var infos_plateaux = nombre_de_plateau_reussis_abandonnes_passes()
+	var campagne = SauvegardeBddJoueursService.enregistrement_campagne_lire_derniere_campagne()
+	return taux_de_reussite_des_plateaux_reussis_campagne_particuliere(campagne)
+
+func taux_de_reussite_des_plateaux_reussis_campagne_particuliere(campagne : Dictionary) -> float:
+	var infos_plateaux = nombre_de_plateau_reussis_abandonnes_passes_campagne_particuliere(campagne)
 	var reussis = infos_plateaux.get('reussis', 0)
 	var abandonne = infos_plateaux.get('reussis_abandonnes', 0)
 	var total = reussis + abandonne
@@ -477,39 +549,29 @@ func taux_de_reussite_des_plateaux_reussis() -> float:
 	return 1. * reussis / total
 
 func taux_de_realisation_des_plateaux() -> float:
-	var infos_plateaux = nombre_de_plateau_reussis_abandonnes_passes()
+	"Rapport des plateaux réalisés par rapport aux plateaux réussis et passés"
+	var campagne = SauvegardeBddJoueursService.enregistrement_campagne_lire_derniere_campagne()
+	return taux_de_realisation_des_plateaux_campagne_particuliere(campagne)
+
+func taux_de_realisation_des_plateaux_campagne_particuliere(campagne : Dictionary) -> float:
+	"Rapport des plateaux réalisés par rapport aux plateaux réussis et passés"
+	var infos_plateaux = nombre_de_plateau_reussis_abandonnes_passes_campagne_particuliere(campagne)
 	var reussis = infos_plateaux.get('reussis', 0)
-	var passe = infos_plateaux.get('passes', 0)
-	var total = reussis + passe
+	var passes = infos_plateaux.get('passes', 0)
+	var total = reussis + passes
 	if total == 0:
 		return 0.
 	return 1. * reussis / total
 
-func longueur_max_niveau_termine() -> int:
-	var joueur = SauvegardeBddJoueursService.lire_nom_joueur()
-	var date_debut_campagne = SauvegardeConfigurationService.lire_la_date_debut_campagne_timestamp()
-	# Nombre de plateau reussis
-	var lg_max_niveau_termine: int = 0
-	var lg_max_nom_niveau: String = ""
-	# Parcourir la liste des enregistrements de la campagne
-	if SauvegardeBddJoueursService.enregistrement_campagne():
-		var campagne = SauvegardeBddJoueursService.enregistrement_campagne_lire_derniere_campagne()
-		for niveau in SauvegardeBddJoueursService.enregistrement_campagne_lire_niveaux(campagne):
-			# Comptabiliser les plateaux sur les enregistrements terminées
-			if SauvegardeBddJoueursService.enregistrement_campagne_lire_plateaux(niveau) \
-				and niveau.get("date_fin", null) \
-				and niveau.get("date_debut", 0) > date_debut_campagne:
-				# Longueur niveau
-				var nom_niveau = niveau.get("niveau", "")
-				var npra_pour_niveau = nombre_de_plateau_reussis_abandonnes_passes_pour_niveau(nom_niveau)
-				var longueur_niveau: int = npra_pour_niveau.get("reussis", 0)
-				if longueur_niveau > lg_max_niveau_termine:
-					lg_max_niveau_termine = longueur_niveau
-					lg_max_nom_niveau = nom_niveau
-	LogService.log_debug("joueur:",joueur,
-						' niveau=', lg_max_nom_niveau,
-						' longueur_max_niveau_termine=', lg_max_niveau_termine)
-	return lg_max_niveau_termine
+func taux_de_realisation_des_plateaux_pour_niveau(nom_niveau : String) -> float:
+	"Rapport des plateaux réalisés par rapport aux plateaux réussis et passés pour un niveau particulier"
+	var infos_plateaux = nombre_de_plateau_reussis_abandonnes_passes_pour_niveau(nom_niveau)
+	var reussis = infos_plateaux.get('reussis', 0)
+	var passes = infos_plateaux.get('passes', 0)
+	var total = reussis + passes
+	if total == 0:
+		return 0.
+	return 1. * reussis / total
 
 func niveau_taux_reussite_les_infos() -> Dictionary:
 	"Retourne le meilleur et pire taux de réussite les longueurs associées"
@@ -528,9 +590,11 @@ func niveau_taux_reussite_les_infos() -> Dictionary:
 			var nom_niveau = niveau.get("niveau", "")
 			var npra_pour_niveau = nombre_de_plateau_reussis_abandonnes_passes_pour_niveau(nom_niveau)
 			var reussis = npra_pour_niveau.get("reussis", 0)
-			var abandonnes = npra_pour_niveau.get("abandonnes", 0)
-			var passes = npra_pour_niveau.get("passes", 0)
-			var realises = reussis + abandonnes + passes
+			var reussis_abandonnes = npra_pour_niveau.get("reussis_abandonnes", 0)
+			# Les plateaux passés sont ignorés
+			# var passes = npra_pour_niveau.get("passes", 0)
+			# var passes_abandonnes = npra_pour_niveau.get("passes_abandonnes", 0)
+			var realises = reussis + reussis_abandonnes
 			if realises:
 				var taux = 1. * reussis / realises
 				var valeur_niveau = SauvegardeBddJoueursService.valeur_niveau(nom_niveau)
@@ -575,18 +639,27 @@ func plateau_le_temps_moyen_en_s() -> float:
 	var temps_total_en_s: float = 0.
 	var nb_plateaux: int = 0
 	var temps_moyen_en_s: float = 0.
+	var temps_cumule_abandons_en_s: float = 0.
 	# Parcourir la liste des enregistrements de la campagne
 	if SauvegardeBddJoueursService.enregistrement_campagne():
 		var campagne = SauvegardeBddJoueursService.enregistrement_campagne_lire_derniere_campagne()
 		for niveau in SauvegardeBddJoueursService.enregistrement_campagne_lire_niveaux(campagne):
 			if niveau.get("date_debut", 0) > date_debut_campagne:
 				for plateau in SauvegardeBddJoueursService.enregistrement_campagne_lire_plateaux(niveau):
-					# Comptabiliser le temps cumulé des plateaux
-					var duree_en_s = plateau.get("duree", 0)
-					temps_total_en_s += duree_en_s
 					var status = SauvegardeBddJoueursService.enregistrement_campagne_lire_statut_plateau(plateau)
+					if status == 'abandonné':
+						# Comptabiliser le temps cumulé des plateaux abandonnés
+						var duree_en_s = plateau.get("duree", 0)
+						temps_cumule_abandons_en_s += duree_en_s
 					if status == 'reussi':
+						# Comptabiliser le temps cumulé des plateaux reussis et les abandons
+						var duree_en_s = plateau.get("duree", 0)
+						temps_total_en_s += duree_en_s + temps_cumule_abandons_en_s
+						temps_cumule_abandons_en_s = 0.
 						nb_plateaux += 1
+					if status == 'passé':
+						# Ignorer le temps cumulé des plateaux passés
+						temps_cumule_abandons_en_s = 0.
 	if nb_plateaux:
 		# Moyenne = temps total / nombre de plateaux joués (et pas sur l'ensemble des essais)
 		temps_moyen_en_s = temps_total_en_s / nb_plateaux
@@ -770,6 +843,7 @@ func gameplay_le_temps_moyen_en_s(gameplay : String) -> float:
 	var temps_total_en_s: float = 0.
 	var nb_plateaux: int = 0
 	var temps_moyen_en_s: float = 0.
+	var temps_cumule_abandons_en_s: float = 0.
 	# Parcourir la liste des enregistrements de la campagne
 	if SauvegardeBddJoueursService.enregistrement_campagne():
 		var campagne = SauvegardeBddJoueursService.enregistrement_campagne_lire_derniere_campagne()
@@ -778,11 +852,20 @@ func gameplay_le_temps_moyen_en_s(gameplay : String) -> float:
 				for plateau in SauvegardeBddJoueursService.enregistrement_campagne_lire_plateaux(niveau):
 					if plateau.get("gameplay",'').to_upper() != gameplay.to_upper():
 						continue
-					var duree_en_s = plateau.get("duree", 0)
-					temps_total_en_s += duree_en_s
 					var status = SauvegardeBddJoueursService.enregistrement_campagne_lire_statut_plateau(plateau)
+					if status == 'abandonné':
+						# Comptabiliser le temps cumulé des plateaux abandonnés
+						var duree_en_s = plateau.get("duree", 0)
+						temps_cumule_abandons_en_s += duree_en_s
 					if status == 'reussi':
+						# Comptabiliser le temps cumulé des plateaux reussis et les abandons
+						var duree_en_s = plateau.get("duree", 0)
+						temps_total_en_s += duree_en_s + temps_cumule_abandons_en_s
+						temps_cumule_abandons_en_s = 0.
 						nb_plateaux += 1
+					if status == 'passé':
+						# Ignorer le temps cumulé des plateaux passés
+						temps_cumule_abandons_en_s = 0.
 	if nb_plateaux:
 		temps_moyen_en_s = temps_total_en_s / nb_plateaux
 	LogService.log_debug("joueur:",joueur,
