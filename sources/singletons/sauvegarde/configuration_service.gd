@@ -169,7 +169,9 @@ func _raz_aide_gameplay() -> void:
 func _V1_0_X___V1_0_5(version_courante_disque : String) -> void:
 	if int(version_courante_disque.split('.')[2]) >= 5:
 		return
+	reset_score()
 
+func reset_score() -> void:
 	SauvegardeTableauDesScoresService.remise_a_zero()
 	var scores_joueurs := {}
 	for nom_joueur in SauvegardeListeJoueursService.retourner_la_liste_des_joueurs():
@@ -206,7 +208,15 @@ func _V1_0_X___V1_0_5(version_courante_disque : String) -> void:
 					var score_niveau = ScoreService.calculer_score_niveau(niveau)
 					SauvegardeBddJoueursService.enregistrement_campagne_modifier_score_niveau_particulier(niveau, score_niveau)
 					if niveau.get("score", {}).has("niveau_parfait"):
-						SauvegardeBddJoueursService.enregistrement_campagne_modifier_score_niveau_parfait_particulier(niveau, score_niveau)
+						var score_niveau_parfait = ScoreService.calculer_score_niveau_parfait(score_niveau)
+						SauvegardeBddJoueursService.enregistrement_campagne_modifier_score_niveau_parfait_particulier(niveau, score_niveau_parfait)
+			# Score de campagne
+			if campagne.get("date_fin") and campagne.get("score", {}).has("fin_campagne"):
+				var ratio_reussite = StatsService.campagne_taux_reussite_campagne_particuliere(campagne)
+				var ratio_plateaux_realises = StatsService.plateau_taux_de_realisation_campagne_particuliere(campagne)
+				var score_fin_campagne = ScoreService.calculer_score_campagne(ratio_reussite, ratio_plateaux_realises)
+				SauvegardeBddJoueursService.enregistrement_campagne_modifier_score_fin_campagne_particulier(campagne, score_fin_campagne)
+
 			score_total = SauvegardeBddJoueursService.enregistrement_campagne_lire_score_total_campagne(campagne)
 
 			if nom_joueur.to_lower() == ScoreService.lire_nom_anna_triche().to_lower():
