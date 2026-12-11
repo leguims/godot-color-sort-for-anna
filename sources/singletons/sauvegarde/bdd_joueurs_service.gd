@@ -424,7 +424,7 @@ func lire_nombre_de_parties_pour_difficulte_courante() -> int:
 #            "date_debut": 1789901316.0,
 #            "date_fin": 1790023184.0,
 #            "campagne": "campagne_1",
-#            "score": { "fin_campagne": 500000.0 },
+#            "score": { "campagne_reussite": 200000, "campagne_completion": 500000 },
 #            "niveaux": [
 #                ...
 #            ]
@@ -550,32 +550,57 @@ func enregistrement_campagne_terminer_campagne() -> void:
 
 ###############################################
 # Enregistrement Campagne / Score / Campagne
-#    "score": { "fin_campagne": 500000.0 }
+#    "score": { "campagne_reussite": 200000, "campagne_completion": 500000 },
 ###############################################
 
-func enregistrement_campagne_modifier_score_fin_campagne(score : int) -> void:
+func enregistrement_campagne_modifier_score_campagne_reussite(score : int) -> void:
 	var campagne_courante = enregistrement_campagne_lire_derniere_campagne()
-	enregistrement_campagne_modifier_score_fin_campagne_particulier(campagne_courante, score)
+	enregistrement_campagne_modifier_score_campagne_reussite_particulier(campagne_courante, score)
 
-func enregistrement_campagne_modifier_score_fin_campagne_particulier(campagne_courante : Dictionary, score : int) -> void:
+func enregistrement_campagne_modifier_score_campagne_reussite_particulier(campagne_courante : Dictionary, score : int) -> void:
 	"Modifie le score de fin de campagne fourni et enregistre la sauvegarde."
 	if campagne_courante:
 		if 'score' not in campagne_courante:
 			campagne_courante['score'] = {}
-		campagne_courante['score']['fin_campagne'] = score
+		campagne_courante['score']['campagne_reussite'] = score
 		_enregistrer_sauvegarde_joueur()
 
-func enregistrement_campagne_lire_score_derniere_fin_campagne() -> int:
+func enregistrement_campagne_lire_score_derniere_campagne_reussite() -> int:
 	var derniere_campagne = enregistrement_campagne_lire_derniere_campagne()
 	if derniere_campagne:
-		if derniere_campagne.get('score') and derniere_campagne.get('score').get('fin_campagne'):
-			return derniere_campagne.get('score').get('fin_campagne')
+		if derniere_campagne.get('score') and derniere_campagne.get('score').get('campagne_reussite'):
+			return derniere_campagne.get('score').get('campagne_reussite')
 	return 0
 
-func enregistrement_campagne_lire_score_fin_campagne(dico_campagne  : Dictionary) -> int:
+func enregistrement_campagne_lire_score_campagne_reussite(dico_campagne  : Dictionary) -> int:
 	if dico_campagne:
-		if dico_campagne.get('score') and dico_campagne.get('score').get('fin_campagne'):
-			return dico_campagne.get('score').get('fin_campagne')
+		if dico_campagne.get('score') and dico_campagne.get('score').get('campagne_reussite'):
+			return dico_campagne.get('score').get('campagne_reussite')
+	return 0
+
+func enregistrement_campagne_modifier_score_campagne_completion(score : int) -> void:
+	var campagne_courante = enregistrement_campagne_lire_derniere_campagne()
+	enregistrement_campagne_modifier_score_campagne_completion_particulier(campagne_courante, score)
+
+func enregistrement_campagne_modifier_score_campagne_completion_particulier(campagne_courante : Dictionary, score : int) -> void:
+	"Modifie le score de fin de campagne fourni et enregistre la sauvegarde."
+	if campagne_courante:
+		if 'score' not in campagne_courante:
+			campagne_courante['score'] = {}
+		campagne_courante['score']['campagne_completion'] = score
+		_enregistrer_sauvegarde_joueur()
+
+func enregistrement_campagne_lire_score_derniere_campagne_completion() -> int:
+	var derniere_campagne = enregistrement_campagne_lire_derniere_campagne()
+	if derniere_campagne:
+		if derniere_campagne.get('score') and derniere_campagne.get('score').get('campagne_completion'):
+			return derniere_campagne.get('score').get('campagne_completion')
+	return 0
+
+func enregistrement_campagne_lire_score_campagne_completion(dico_campagne  : Dictionary) -> int:
+	if dico_campagne:
+		if dico_campagne.get('score') and dico_campagne.get('score').get('campagne_completion'):
+			return dico_campagne.get('score').get('campagne_completion')
 	return 0
 
 func enregistrement_campagne_lire_score_total_derniere_campagne() -> int:
@@ -587,7 +612,8 @@ func enregistrement_campagne_lire_score_total_derniere_campagne() -> int:
 func enregistrement_campagne_lire_score_total_campagne(dico_campagne  : Dictionary) -> int:
 	var score_total = 0
 	if dico_campagne:
-		score_total += enregistrement_campagne_lire_score_fin_campagne(dico_campagne)
+		score_total += enregistrement_campagne_lire_score_campagne_reussite(dico_campagne)
+		score_total += enregistrement_campagne_lire_score_campagne_completion(dico_campagne)
 		for niveau in enregistrement_campagne_lire_niveaux(dico_campagne):
 			score_total += enregistrement_campagne_lire_score_niveau(niveau)
 			score_total += enregistrement_campagne_lire_score_niveau_parfait(niveau)

@@ -38,8 +38,10 @@ func niveau(longueur : String,
 
 func niveau_parfait(bonus : String,
 			points : String) -> void:
-	$NiveauParfait.item1("Bonus:  " + bonus)
+	$NiveauParfait.item1("Bonus: " + bonus)
 	$NiveauParfait.item2(points + " points")
 
-func campagne(points : String) -> void:
-	$Campagne.item1(points + " points")
+func campagne(reussite : String,
+			completion : String) -> void:
+	$Campagne.item1("Réussite: " + reussite + " points")
+	$Campagne.item2("Complétion: " + completion + " points")

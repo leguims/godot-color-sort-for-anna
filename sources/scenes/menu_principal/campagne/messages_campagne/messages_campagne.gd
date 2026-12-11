@@ -136,10 +136,13 @@ func lire_score_niveau_parfait(detail_score_niveau_parfait : Dictionary) -> Dict
 		'points': SauvegardeTableauDesScoresService.nombre_avec_separateur_de_milliers(detail_score_niveau_parfait.get('points'), '.')
 	}
 
-func lire_score_campagne(detail_score_campagne : Dictionary) -> String:
+func lire_score_campagne(detail_score_campagne : Dictionary) -> Dictionary:
 	if not detail_score_campagne:
-		return '0'
-	return SauvegardeTableauDesScoresService.nombre_avec_separateur_de_milliers(detail_score_campagne.get('points'), '.')
+		return {'reussite': '0', 'completion': '0'}
+	return {
+		'reussite': SauvegardeTableauDesScoresService.nombre_avec_separateur_de_milliers(detail_score_campagne.get('reussite'), '.'),
+		'completion': SauvegardeTableauDesScoresService.nombre_avec_separateur_de_milliers(detail_score_campagne.get('completion'), '.')
+	}
 
 func afficher_detail_score_plateau(detail_score : Dictionary) -> void:
 	$Centrer/PanneauVictoirePlateau.score_points(lire_score_plateau_score(detail_score))
@@ -202,7 +205,9 @@ func afficher_detail_score_campagne(detail_score : Dictionary) -> void:
 	$Centrer/PanneauVictoireCampagne.niveau_parfait(	detail_score_niveau_parfait.get('bonus'),
 														detail_score_niveau_parfait.get('points'))
 
-	$Centrer/PanneauVictoireCampagne.campagne(lire_score_campagne(detail_score.get('campagne')))
+	var detail_score_campagne = lire_score_campagne(detail_score.get('campagne'))
+	$Centrer/PanneauVictoireCampagne.campagne(	detail_score_campagne.get('reussite'),
+												detail_score_campagne.get('completion'))
 
 	$Centrer.show()
 	$Centrer/PanneauVictoireCampagne.show()

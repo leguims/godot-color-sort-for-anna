@@ -171,11 +171,13 @@ func detail_score_cumule() -> Dictionary:
 	var score_reussite: int = 0
 	var score_niveau: int = 0
 	var score_niveau_parfait: int = 0
-	var score_fin_campagne: int = 0
+	var score_campagne_reussite: int = 0
+	var score_campagne_completion: int = 0
 
 	var campagne = SauvegardeBddJoueursService.enregistrement_campagne_lire_derniere_campagne()
 	if campagne.get("date_debut", 0) >= date_debut_campagne:
-		score_fin_campagne = SauvegardeBddJoueursService.enregistrement_campagne_lire_score_derniere_fin_campagne()
+		score_campagne_reussite = SauvegardeBddJoueursService.enregistrement_campagne_lire_score_derniere_campagne_reussite()
+		score_campagne_completion = SauvegardeBddJoueursService.enregistrement_campagne_lire_score_derniere_campagne_completion()
 
 	for niveau in SauvegardeBddJoueursService.enregistrement_campagne_lire_niveaux(campagne):
 		if niveau.get("date_debut", 0) < date_debut_campagne:
@@ -195,7 +197,8 @@ func detail_score_cumule() -> Dictionary:
 		'reussite': score_reussite,
 		'niveau': score_niveau,
 		'niveau_parfait': score_niveau_parfait,
-		'fin_campagne': score_fin_campagne,
+		'campagne_reussite': score_campagne_reussite,
+		'campagne_completion': score_campagne_completion,
 	}
 
 func score_total() -> int:
@@ -203,12 +206,14 @@ func score_total() -> int:
 	var score_reussite :int = detail_score_cumule().get('reussite', 0)
 	var score_niveau :int = detail_score_cumule().get('niveau', 0)
 	var score_niveau_parfait :int = detail_score_cumule().get('niveau_parfait', 0)
-	var score_fin_campagne :int = detail_score_cumule().get('fin_campagne', 0)
+	var score_campagne_reussite :int = detail_score_cumule().get('campagne_reussite', 0)
+	var score_campagne_completion :int = detail_score_cumule().get('campagne_completion', 0)
 	var _score_total :int = score_rapidite \
 							+ score_reussite \
 							+ score_niveau \
 							+ score_niveau_parfait \
-							+ score_fin_campagne
+							+ score_campagne_reussite \
+							+ score_campagne_completion
 	return _score_total
 
 func score_total_pourcentage_rapidite() -> float:
@@ -243,8 +248,10 @@ func score_total_pourcentage_fin_campagne() -> float:
 	var _score_total :int = score_total()
 	if _score_total == 0:
 		return 0.
-	var score_fin_campagne :int = detail_score_cumule().get('fin_campagne', 0)
-	return 1. * score_fin_campagne / _score_total
+	var score_campagne_reussite :int = detail_score_cumule().get('campagne_reussite', 0)
+	var score_campagne_completion :int = detail_score_cumule().get('campagne_completion', 0)
+	var score_campagne :int = score_campagne_reussite + score_campagne_completion
+	return 1. * score_campagne / _score_total
 
 func lire_medaille_joueur() -> String:
 	var valeur_niveau : int = SauvegardeBddJoueursService.enregistrement_campagne_lire_valeur_niveau_joueur()

@@ -1,6 +1,7 @@
 extends Node
 
-const FIN_CAMPAGNE := 500_000
+const FIN_CAMPAGNE_REUSSITE := 200_000
+const FIN_CAMPAGNE_COMPLETION := 500_000
 
 func mettre_a_jour_score_pour_victoire() -> Dictionary:
 	"Calculer le score suite à une victoire (duree, ratio réussites, niveau, campagne)"
@@ -216,22 +217,34 @@ func mettre_a_jour_score_niveau_parfait() -> Dictionary:
 				'points': bonus_niveau_parfait}
 	return{}
 
-func calculer_score_campagne(ratio_reussite : float, ratio_plateaux_realises : float) -> int:
-	"Calcule le bonus de score du niveau parfait à partir du score du niveau."
-	return roundi(FIN_CAMPAGNE * ratio_reussite * ratio_plateaux_realises ** 6)
+func calculer_score_campagne_reussite(ratio_reussite : float) -> int:
+	"Calcule le bonus de score de la campagne en fonction du ratio de réussite."
+	return roundi(FIN_CAMPAGNE_REUSSITE * ratio_reussite)
+
+func calculer_score_campagne_completion(ratio_plateaux_realises : float) -> int:
+	"Calcule le bonus de score de la campagne en fonction du ratio de complétion."
+	# Le 'ratio_plateaux_realises' est elevé au cube pour pénaliser fortement les plateaux passés
+	# 10 passé = 50% ; 20 passé = 12,5% ; 30 passé = 1,56% ; etc.
+	return roundi(FIN_CAMPAGNE_COMPLETION * ratio_plateaux_realises ** 6)
 
 func mettre_a_jour_score_campagne() -> Dictionary:
 	"Calculer le score suite à la campagne achevée, pondérée par le ratio de réalisation au cube."
-	var bonus_campagne = 0
 	if SauvegardeBddJoueursService.campagne_la_campagne_est_terminee():
 		var nom_joueur = SauvegardeBddJoueursService.lire_nom_joueur()
+
 		var ratio_reussite = StatsService.campagne_taux_reussite()
+		var bonus_campagne_reussite = calculer_score_campagne_reussite(ratio_reussite)
+
 		var ratio_plateaux_realises = StatsService.plateau_taux_de_realisation()
-		# Le 'ratio_plateaux_realises' est elevé au cube pour pénaliser fortement les plateaux passés
-		bonus_campagne = calculer_score_campagne(ratio_reussite, ratio_plateaux_realises)
-		SauvegardeBddJoueursService.enregistrement_campagne_modifier_score_fin_campagne(bonus_campagne)
+		var bonus_campagne_completion = calculer_score_campagne_completion(ratio_plateaux_realises)
+
+		var bonus_campagne = bonus_campagne_reussite + bonus_campagne_completion
+		SauvegardeBddJoueursService.enregistrement_campagne_modifier_score_campagne_reussite(bonus_campagne_reussite)
+		SauvegardeBddJoueursService.enregistrement_campagne_modifier_score_campagne_completion(bonus_campagne_completion)
 		SauvegardeTableauDesScoresService.incrementer_score_joueur(nom_joueur, bonus_campagne)
 		return {'type':'campagne',
+				'reussite': bonus_campagne_reussite,
+				'completion': bonus_campagne_completion,
 				'points': bonus_campagne}
 	return {}
 

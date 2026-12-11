@@ -169,9 +169,56 @@ func _raz_aide_gameplay() -> void:
 func _V1_0_X___V1_0_5(version_courante_disque : String) -> void:
 	if int(version_courante_disque.split('.')[2]) >= 5:
 		return
-	reset_score()
+	reset_score_V1_0_5()
 
-func reset_score() -> void:
+func reset_score_V1_0_5() -> void:
+	SauvegardeTableauDesScoresService.remise_a_zero()
+	var scores_joueurs := {}
+	for nom_joueur in SauvegardeListeJoueursService.retourner_la_liste_des_joueurs():
+		var fichier_sauvegarde = SauvegardeListeJoueursService.retourner_le_fichier_de_sauvegarde(nom_joueur)
+		if not SauvegardeBddJoueursService.choisir_le_joueur(nom_joueur, fichier_sauvegarde):
+			LogService.log_erreur("Migration des scores impossible : sauvegarde illisible pour ", nom_joueur)
+			SauvegardeBddJoueursService.liberer_le_joueur()
+			continue
+
+		var score_total := 0
+		scores_joueurs[nom_joueur] = 0
+		for campagne in SauvegardeBddJoueursService.enregistrement_campagne_lire_campagnes():
+			for niveau in SauvegardeBddJoueursService.enregistrement_campagne_lire_niveaux(campagne):
+				var nombre_tentatives = 0
+				var nombre_reussites = 0
+				for plateau in SauvegardeBddJoueursService.enregistrement_campagne_lire_plateaux(niveau):
+					var statut = SauvegardeBddJoueursService.enregistrement_campagne_lire_statut_plateau(plateau)
+					nombre_tentatives += 1
+					if statut == "reussi":
+						nombre_reussites += 1
+						var difficulte = SauvegardeBddJoueursService.enregistrement_campagne_lire_difficulte_plateau_particulier(plateau)
+						var ratio = roundi(100. * nombre_reussites / nombre_tentatives)
+						var score_ratio = ScoreService.calculer_score_ratio_reussite(difficulte, ratio)
+						SauvegardeBddJoueursService.enregistrement_campagne_modifier_score_ratio_reussite_plateau_particulier(plateau, score_ratio)
+						var temps_reference = ScoreService.calculer_temps_reference_duree(difficulte, plateau.get("gameplay"))
+						var duree_recommencee = SauvegardeBddJoueursService.enregistrement_campagne_lire_duree_plateau_recommence_pour_plateau(
+							niveau, SauvegardeBddJoueursService.enregistrement_campagne_lire_nom_plateau_particulier(plateau)
+						)
+						var points = ScoreService.calculer_score_duree(
+							difficulte, temps_reference, duree_recommencee + plateau.get("duree")
+						)
+						SauvegardeBddJoueursService.enregistrement_campagne_modifier_score_duree_plateau_particulier(plateau, points)
+				if niveau.get("date_fin") and niveau.get("score", {}).has("niveau"):
+					var score_niveau = ScoreService.calculer_score_niveau(niveau)
+					SauvegardeBddJoueursService.enregistrement_campagne_modifier_score_niveau_particulier(niveau, score_niveau)
+					if niveau.get("score", {}).has("niveau_parfait"):
+						SauvegardeBddJoueursService.enregistrement_campagne_modifier_score_niveau_parfait_particulier(niveau, score_niveau)
+			score_total = SauvegardeBddJoueursService.enregistrement_campagne_lire_score_total_campagne(campagne)
+
+			if nom_joueur.to_lower() == ScoreService.lire_nom_anna_triche().to_lower():
+				score_total *= 4
+			scores_joueurs[nom_joueur] = score_total
+		SauvegardeBddJoueursService.liberer_le_joueur()
+
+	SauvegardeTableauDesScoresService.modifier_scores_joueurs(scores_joueurs)
+
+func reset_score_V1_0_6() -> void:
 	SauvegardeTableauDesScoresService.remise_a_zero()
 	var scores_joueurs := {}
 	for nom_joueur in SauvegardeListeJoueursService.retourner_la_liste_des_joueurs():
@@ -211,11 +258,18 @@ func reset_score() -> void:
 						var score_niveau_parfait = ScoreService.calculer_score_niveau_parfait(score_niveau)
 						SauvegardeBddJoueursService.enregistrement_campagne_modifier_score_niveau_parfait_particulier(niveau, score_niveau_parfait)
 			# Score de campagne
-			if campagne.get("date_fin") and campagne.get("score", {}).has("fin_campagne"):
+			if campagne.get("date_fin") and campagne.get("score", {}):
+				if campagne.get("score", {}):
+					# Effacer la clé obsolete "fin_campagne" => "campagne_reussite" + "campagne_completion"
+					campagne["score"].erase("fin_campagne")
+
 				var ratio_reussite = StatsService.campagne_taux_reussite_campagne_particuliere(campagne)
+				var score_fin_campagne_reussite = ScoreService.calculer_score_campagne_reussite(ratio_reussite)
+				SauvegardeBddJoueursService.enregistrement_campagne_modifier_score_campagne_reussite_particulier(campagne, score_fin_campagne_reussite)
+
 				var ratio_plateaux_realises = StatsService.plateau_taux_de_realisation_campagne_particuliere(campagne)
-				var score_fin_campagne = ScoreService.calculer_score_campagne(ratio_reussite, ratio_plateaux_realises)
-				SauvegardeBddJoueursService.enregistrement_campagne_modifier_score_fin_campagne_particulier(campagne, score_fin_campagne)
+				var score_fin_campagne_completion = ScoreService.calculer_score_campagne_completion(ratio_plateaux_realises)
+				SauvegardeBddJoueursService.enregistrement_campagne_modifier_score_campagne_completion_particulier(campagne, score_fin_campagne_completion)
 
 			score_total = SauvegardeBddJoueursService.enregistrement_campagne_lire_score_total_campagne(campagne)
 
@@ -331,7 +385,7 @@ func _V0_4_X___V1_0_X() -> void:
 				derniere_campagne['date_debut'] = liste_ascensions[0].get('date_debut', 0.0)
 				if fin_campagne:
 					# Ajouter le score de fin de campagne
-					SauvegardeBddJoueursService.enregistrement_campagne_modifier_score_fin_campagne(500000)
+					SauvegardeBddJoueursService.enregistrement_campagne_modifier_score_campagne_reussite(500000)
 			var valeur_niveau = 1
 			for ascension in liste_ascensions:
 				SauvegardeBddJoueursService.enregistrement_campagne_initialiser_un_nouveau_niveau(valeur_niveau)
