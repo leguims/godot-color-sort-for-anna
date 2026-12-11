@@ -255,45 +255,55 @@ func score_total_pourcentage_fin_campagne() -> float:
 
 func lire_medaille_joueur() -> String:
 	var valeur_niveau : int = SauvegardeBddJoueursService.enregistrement_campagne_lire_valeur_niveau_joueur()
-	var taux_reussite_campagne : float = campagne_taux_reussite()
+	var reussite : float = campagne_taux_reussite()
+	var completion : float = plateau_taux_de_realisation()
+	var taux_reussite_campagne_normalise : float = 0.
+	if completion > 0.:
+		taux_reussite_campagne_normalise = reussite * completion
 	if valeur_niveau >= 8:
-		if taux_reussite_campagne >= 0.8:
+		if taux_reussite_campagne_normalise >= 0.8:
 			return 'diamant'
-		elif taux_reussite_campagne >= 0.6:
+		elif taux_reussite_campagne_normalise >= 0.6:
 			return 'or'
-		elif taux_reussite_campagne >= 0.4:
+		elif taux_reussite_campagne_normalise >= 0.4:
 			return 'argent'
 		else:
 			return 'bronze'
 	elif valeur_niveau >= 7:
-		if taux_reussite_campagne >= 0.7:
+		if taux_reussite_campagne_normalise >= 0.7:
 			return 'or'
-		elif taux_reussite_campagne >= 0.5:
+		elif taux_reussite_campagne_normalise >= 0.5:
 			return 'argent'
 		else:
 			return 'bronze'
 	elif valeur_niveau >= 5:
-		if taux_reussite_campagne >= 0.6:
+		if taux_reussite_campagne_normalise >= 0.6:
 			return 'argent'
+		elif taux_reussite_campagne_normalise < 0.6:
+			return 'bronze'
 		return 'bronze'
 	else:
 		return 'bronze'
 
 func lire_progression_medaille_joueur() -> float:
 	var valeur_niveau : int = SauvegardeBddJoueursService.enregistrement_campagne_lire_valeur_niveau_joueur()
-	var taux_reussite_campagne : float = campagne_taux_reussite()
+	var reussite : float = campagne_taux_reussite()
+	var completion : float = plateau_taux_de_realisation()
+	var taux_reussite_campagne_normalise : float = 0.
+	if completion > 0.:
+		taux_reussite_campagne_normalise = reussite * completion
 	var ratio_min = 0.
 	var ratio_max = 1.0
 	if valeur_niveau >= 8:
-		if taux_reussite_campagne >= 0.8:
+		if taux_reussite_campagne_normalise >= 0.8:
 			# 'diamant' entre 80% et 100%
 			ratio_min = 0.8
 			ratio_max = 1.0
-		elif taux_reussite_campagne >= 0.6:
+		elif taux_reussite_campagne_normalise >= 0.6:
 			# 'or' entre 60% et 80%
 			ratio_min = 0.6
 			ratio_max = 0.8
-		elif taux_reussite_campagne >= 0.4:
+		elif taux_reussite_campagne_normalise >= 0.4:
 			# 'argent' entre 40% et 60%
 			ratio_min = 0.4
 			ratio_max = 0.6
@@ -302,11 +312,11 @@ func lire_progression_medaille_joueur() -> float:
 			ratio_min = 0.0
 			ratio_max = 0.4
 	elif valeur_niveau >= 7:
-		if taux_reussite_campagne >= 0.7:
+		if taux_reussite_campagne_normalise >= 0.7:
 			# 'or' entre 70% et 100%
 			ratio_min = 0.7
 			ratio_max = 1.0
-		elif taux_reussite_campagne >= 0.5:
+		elif taux_reussite_campagne_normalise >= 0.5:
 			# 'argent' entre 50% et 70%
 			ratio_min = 0.5
 			ratio_max = 0.7
@@ -315,7 +325,7 @@ func lire_progression_medaille_joueur() -> float:
 			ratio_min = 0.0
 			ratio_max = 0.5
 	elif valeur_niveau >= 5:
-		if taux_reussite_campagne >= 0.6:
+		if taux_reussite_campagne_normalise >= 0.6:
 			# 'argent' entre 60% et 100%
 			ratio_min = 0.6
 			ratio_max = 1.0
@@ -327,7 +337,7 @@ func lire_progression_medaille_joueur() -> float:
 		# 'bronze' entre 0% et 100%
 		ratio_min = 0.0
 		ratio_max = 1.0
-	return (taux_reussite_campagne - ratio_min) / (ratio_max - ratio_min)
+	return (taux_reussite_campagne_normalise - ratio_min) / (ratio_max - ratio_min)
 
 func nombre_de_plateau_inacheves() -> int:
 	var joueur = SauvegardeBddJoueursService.lire_nom_joueur()

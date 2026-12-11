@@ -968,7 +968,7 @@ func enregistrement_campagne_terminer_plateau(statut: String, fin_normale: bool 
 		enregistrement_campagne_modifier_statut_plateau(statut)
 
 func enregistrement_campagne_lire_nombre_plateaux_acheves() -> int:
-	"Retourne le nombre de plateaux achevées"
+	"Retourne le nombre de plateaux achevées (reussi, passes et abandonnes)"
 	if enregistrement_campagne_plateau_existe():
 		var niveau_courant = enregistrement_campagne_lire_dernier_niveau()
 		if enregistrement_campagne_plateau_en_cours():
