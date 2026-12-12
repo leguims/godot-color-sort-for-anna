@@ -72,10 +72,10 @@ func choisir_jeton(indice : int, redimensionner : bool = false) -> void:
 func _choisir_les_couleurs() -> void:
 	if _couleur.get_luminance() > 0.5:
 		# Couleur claire => assombrir la sélection
-		$Selection.color = _couleur.darkened(0.3)
+		$Selection.color = _couleur.darkened(0.6)
 	else:
 		# Couleur foncée => éclaircir la sélection
-		$Selection.color = _couleur.lightened(0.3)
+		$Selection.color = _couleur.lightened(0.6)
 	$SoudureHaute.color = _couleur.darkened(0.3)
 	$SoudureBasse.color = _couleur.darkened(0.3)
 	$Carre.color = _couleur
