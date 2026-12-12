@@ -61,7 +61,7 @@ func importer_campagne_nouveau_joueur_externe(nom_nouveau_joueur: String, campag
 				# Ajouter le joueur dans le tableau des scores
 				if SauvegardeTableauDesScoresService.ajouter_un_nouveau_joueur(nom_nouveau_joueur):
 					if SauvegardeBddJoueursService.enregistrement_campagne_importer_campagne(campagne):
-						ScoreService.mettre_a_jour_score_pour_import_campagne(nom_nouveau_joueur, campagne)
+						ScoreService.mettre_a_jour_score_pour_import_campagne(nom_nouveau_joueur, SauvegardeBddJoueursService.enregistrement_campagne_lire_derniere_campagne())
 						LogService.log_debug("Import de la campagne du nouveau joueur *", nom_nouveau_joueur,
 							"* : ", nom_campagne)
 						return true
@@ -79,7 +79,7 @@ func importer_campagne_joueur_externe(nom_joueur: String, campagne: Dictionary) 
 			# TODO : existence de remote_uuid dans la liste des joueurs
 			if SauvegardeBddJoueursService.campagne_la_campagne_est_terminee():
 				if SauvegardeBddJoueursService.enregistrement_campagne_importer_campagne(campagne):
-					ScoreService.mettre_a_jour_score_pour_import_campagne(nom_joueur, campagne)
+					ScoreService.mettre_a_jour_score_pour_import_campagne(nom_joueur, SauvegardeBddJoueursService.enregistrement_campagne_lire_derniere_campagne())
 					LogService.log_debug("Import de la campagne pour le joueur *", nom_joueur, "* : ", nom_campagne)
 					return true
 	LogService.log_erreur("Erreur : Impossible d'importer la campagne pour le joueur *", nom_joueur, "* : ", nom_campagne)

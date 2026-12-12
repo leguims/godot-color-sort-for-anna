@@ -110,7 +110,8 @@ func accepter_import() -> void:
 		_erreur_import()
 		return
 
-	if not _api.call("marquer_campagne_comme_partagee", _import_en_attente):
+	var donnees_importees := {"campagne": SauvegardeBddJoueursService.enregistrement_campagne_lire_derniere_campagne()}
+	if not _api.call("marquer_campagne_comme_partagee", donnees_importees):
 		LogService.log_erreur("Impossible de marquer la campagne importée comme déjà partagée.")
 	_liberer_import()
 	var erreur_changement := get_tree().change_scene_to_file(STATISTIQUES_PATH)
