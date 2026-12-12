@@ -50,6 +50,7 @@ grow_horizontal = 2
 grow_vertical = 2
 horizontal_scroll_mode = 0
 vertical_scroll_mode = 3
+scroll_deadzone = 5
 
 [node name="Content" type="Control" parent="Scroll" unique_id=884972116]
 custom_minimum_size = Vector2(480, 1450)
