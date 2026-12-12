@@ -26,28 +26,8 @@ func mettre_a_jour_score_pour_victoire() -> Dictionary:
 
 func mettre_a_jour_score_pour_import_campagne(nom_joueur: String, campagne: Dictionary) -> void:
 	"Ajoute au score du joueur les points de la campagne importée."
-	var score_fin_campagne = SauvegardeBddJoueursService.enregistrement_campagne_lire_score_fin_campagne(campagne)
-	SauvegardeTableauDesScoresService.incrementer_score_joueur(nom_joueur, score_fin_campagne)
-	var niveaux: Variant = campagne.get("niveaux", [])
-	if not niveaux is Array:
-		return
-	for niveau in niveaux:
-		if not niveau is Dictionary:
-			continue
-		var score_niveau = SauvegardeBddJoueursService.enregistrement_campagne_lire_score_niveau(niveau)
-		SauvegardeTableauDesScoresService.incrementer_score_joueur(nom_joueur, score_niveau)
-		var score_niveau_parfait = SauvegardeBddJoueursService.enregistrement_campagne_lire_score_niveau_parfait(niveau)
-		SauvegardeTableauDesScoresService.incrementer_score_joueur(nom_joueur, score_niveau_parfait)
-		var plateaux: Variant = niveau.get('plateaux', [])
-		if not plateaux is Array:
-			continue
-		for plateau in plateaux:
-			if not plateau is Dictionary:
-				continue
-			var score_duree_plateau = SauvegardeBddJoueursService.enregistrement_campagne_lire_score_duree_plateau(plateau)
-			SauvegardeTableauDesScoresService.incrementer_score_joueur(nom_joueur, score_duree_plateau)
-			var score_ratio_reussite_plateau = SauvegardeBddJoueursService.enregistrement_campagne_lire_score_ratio_reussite_plateau(plateau)
-			SauvegardeTableauDesScoresService.incrementer_score_joueur(nom_joueur, score_ratio_reussite_plateau)
+	var score_total = SauvegardeBddJoueursService.enregistrement_campagne_lire_score_total_campagne(campagne)
+	SauvegardeTableauDesScoresService.incrementer_score_joueur(nom_joueur, score_total)
 
 func mettre_a_jour_score_pour_passer() -> Dictionary:
 	"Calculer et enregistrer le score suite au passage d'un plateau"
@@ -172,11 +152,10 @@ func calculer_score_ratio_reussite(difficulte: int, ratio_reussite: int) -> int:
 func calculer_score_niveau(niveau : Dictionary) -> int:
 	"Calcule le score à partir des difficultés des plateaux réussis, pondérée par le ratio de réalisation."
 	var somme_difficultes = 0
-	var nom_niveau = niveau.get("niveau", "")
 	for plateau in SauvegardeBddJoueursService.enregistrement_campagne_lire_plateaux(niveau):
 		if SauvegardeBddJoueursService.enregistrement_campagne_lire_statut_plateau(plateau) == 'reussi':
 			somme_difficultes += SauvegardeBddJoueursService.enregistrement_campagne_lire_difficulte_plateau_particulier(plateau)
-	var ratio_plateaux_realises_niveau = StatsService.taux_de_realisation_des_plateaux_pour_niveau(nom_niveau)
+	var ratio_plateaux_realises_niveau = StatsService.taux_de_realisation_des_plateaux_pour_niveau_particulier(niveau)
 	return roundi(50 * somme_difficultes * ratio_plateaux_realises_niveau ** 3)
 
 func mettre_a_jour_score_niveau() -> Dictionary:
@@ -202,12 +181,11 @@ func calculer_score_niveau_parfait(score_niveau : int) -> int:
 func mettre_a_jour_score_niveau_parfait() -> Dictionary:
 	"Calculer le score suite à un niveau parfaitement achevé (sans détour)"
 	var bonus_niveau_parfait = 0
-	var nom_niveau = SauvegardeBddJoueursService.enregistrement_campagne_lire_nom_dernier_niveau()
+	var niveau = SauvegardeBddJoueursService.enregistrement_campagne_lire_dernier_niveau()
 	if not SauvegardeBddJoueursService.enregistrement_campagne_niveau_en_cours() \
 		and SauvegardeBddJoueursService.enregistrement_campagne_lire_ratio_reussite_niveau() == 100 \
-		and StatsService.taux_de_realisation_des_plateaux_pour_niveau(nom_niveau) == 1.:
+		and StatsService.taux_de_realisation_des_plateaux_pour_niveau_particulier(niveau) == 1.:
 		var nom_joueur = SauvegardeBddJoueursService.lire_nom_joueur()
-		var niveau = SauvegardeBddJoueursService.enregistrement_campagne_lire_dernier_niveau()
 		var score_niveau = calculer_score_niveau(niveau)
 		bonus_niveau_parfait = calculer_score_niveau_parfait(score_niveau)
 		SauvegardeBddJoueursService.enregistrement_campagne_modifier_score_niveau_parfait(bonus_niveau_parfait)

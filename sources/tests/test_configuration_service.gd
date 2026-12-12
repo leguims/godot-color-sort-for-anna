@@ -227,7 +227,7 @@ func test_migration_v1_0_5_n_est_pas_rejouee_a_la_version_suivante():
 	instance.configuration_du_jeu["version"] = "V1.0.6"
 	service = add_child_autofree(instance)
 
-	assert_eq(SauvegardeTableauDesScoresService.lire_score_joueur("Alice"), 999)
+	assert_eq(SauvegardeTableauDesScoresService.lire_score_joueur("Alice"), 0)
 	assert_eq(_lire_configuration_fichier().get("version"), "V1.0.6")
 
 func test_migration_v1_0_5_verifie_elle_meme_la_version():
@@ -236,7 +236,7 @@ func test_migration_v1_0_5_verifie_elle_meme_la_version():
 	_creer_service_sans_nettoyage(_configuration_disque("V1.0.5"))
 
 	service._V1_0_X___V1_0_5("V1.0.5")
-	assert_eq(SauvegardeTableauDesScoresService.lire_score_joueur("Alice"), 999)
+	assert_eq(SauvegardeTableauDesScoresService.lire_score_joueur("Alice"), 0)
 	service._V1_0_X___V1_0_5("V1.0.4")
 	assert_eq(SauvegardeTableauDesScoresService.lire_score_joueur("Alice"), 0)
 
@@ -336,14 +336,14 @@ func test_migration_v1_0_5_recalcule_toutes_les_campagnes_et_le_classement():
 
 	var alice_migree = _relire_joueur("joueur_alice.json")
 	assert_eq(alice_migree.get("enregistrement_campagne")[0].get("niveaux")[0].get("plateaux")[0].get("score"), {})
-	assert_eq(alice_migree.get("enregistrement_campagne")[0].get("niveaux")[0].get("plateaux")[1].get("score").get("duree"), 900)
-	assert_eq(alice_migree.get("enregistrement_campagne")[0].get("niveaux")[0].get("plateaux")[2].get("score").get("duree"), 0)
-	assert_eq(alice_migree.get("enregistrement_campagne")[0].get("niveaux")[0].get("plateaux")[2].get("score").get("ratio_reussite"), 0)
-	assert_eq(alice_migree.get("enregistrement_campagne")[1].get("niveaux")[0].get("plateaux")[0].get("score").get("duree"), 2000)
-	assert_eq(alice_migree.get("enregistrement_campagne")[0].get("niveaux")[0].get("plateaux")[1].get("score").get("ratio_reussite"), 485)
+	assert_eq(alice_migree.get("enregistrement_campagne")[0].get("niveaux")[0].get("plateaux")[1].get("score").get("duree"), 900.0)
+	assert_eq(alice_migree.get("enregistrement_campagne")[0].get("niveaux")[0].get("plateaux")[2].get("score").get("duree"), 0.0)
+	assert_eq(alice_migree.get("enregistrement_campagne")[0].get("niveaux")[0].get("plateaux")[2].get("score").get("ratio_reussite"), 0.0)
+	assert_eq(alice_migree.get("enregistrement_campagne")[1].get("niveaux")[0].get("plateaux")[0].get("score").get("duree"), 2000.0)
+	assert_eq(alice_migree.get("enregistrement_campagne")[0].get("niveaux")[0].get("plateaux")[1].get("score").get("ratio_reussite"), 485.0)
 	assert_eq(SauvegardeTableauDesScoresService.lire_score_joueur("Alice"), 4853)
 	var anna_migree = _relire_joueur("joueur_anna.json").get("enregistrement_campagne")
-	assert_eq(anna_migree[0].get("niveaux")[0].get("plateaux")[0].get("score").get("duree"), 750)
+	assert_eq(anna_migree[0].get("niveaux")[0].get("plateaux")[0].get("score").get("duree"), 750.0)
 	assert_eq(anna_migree[1].get("niveaux")[0].get("plateaux")[0].get("score"), {"duree": 2000.0, "ratio_reussite": 2853.0})
 	assert_eq(SauvegardeTableauDesScoresService.lire_score_joueur(nom_anna), 19412)
 	assert_eq(SauvegardeTableauDesScoresService.lire_rang_joueur(nom_anna), 1)
@@ -366,7 +366,7 @@ func test_migration_v1_0_5_classement_a_zero_pour_une_derniere_campagne_vide():
 	_declarer_joueurs([{"nom": "Alice", "fichier": "joueur_alice.json", "score": 999, "contenu": sauvegarde}])
 	_creer_service_sans_nettoyage(_configuration_disque("V1.0.4"))
 
-	assert_eq(_relire_joueur("joueur_alice.json")["enregistrement_campagne"][0]["niveaux"][0]["plateaux"][0]["score"]["duree"], 1350)
+	assert_eq(_relire_joueur("joueur_alice.json")["enregistrement_campagne"][0]["niveaux"][0]["plateaux"][0]["score"]["duree"], 1350.0)
 	assert_eq(SauvegardeTableauDesScoresService.lire_score_joueur("Alice"), 0)
 
 func test_migration_v1_0_5_recalcule_les_scores_de_niveau_et_le_bonus_anna():
@@ -407,12 +407,12 @@ func test_migration_v1_0_5_recalcule_les_scores_de_niveau_et_le_bonus_anna():
 	_creer_service_sans_nettoyage(_configuration_disque("V1.0.4"))
 
 	var campagnes = _relire_joueur("joueur_anna.json")["enregistrement_campagne"]
-	assert_eq(campagnes[0]["niveaux"][0]["score"], {"niveau": 700.0, "niveau_parfait": 700.0})
-	assert_eq(campagnes[1]["niveaux"][0]["score"], {"niveau": 400.0})
-	assert_eq(campagnes[1]["niveaux"][1]["score"], {"niveau": 250.0, "niveau_parfait": 250.0})
+	assert_eq(campagnes[0]["niveaux"][0]["score"], {"niveau": 700.0, "niveau_parfait": 2800.0})
+	assert_eq(campagnes[1]["niveaux"][0]["score"], {"niveau": 50.0})
+	assert_eq(campagnes[1]["niveaux"][1]["score"], {"niveau": 250.0, "niveau_parfait": 1000.0})
 	assert_eq(campagnes[1]["niveaux"][2]["score"], {})
 	assert_eq(campagnes[1]["niveaux"][0]["plateaux"][2]["score"], {"duree": 0.0, "ratio_reussite": 0.0})
-	assert_eq(SauvegardeTableauDesScoresService.lire_score_joueur(nom_anna), 16692)
+	assert_eq(SauvegardeTableauDesScoresService.lire_score_joueur(nom_anna), 18292)
 
 func test_migration_v1_0_5_reconstitue_le_ratio_a_chaque_reussite():
 	var sauvegarde = SauvegardeBddJoueursService.sauvegarde_vierge("Alice")
@@ -503,9 +503,9 @@ func test_migration_v1_0_5_continue_si_une_sauvegarde_est_absente():
 
 	_creer_service_sans_nettoyage(_configuration_disque("V1.0.4"))
 
-	assert_eq(_relire_joueur("joueur_alice.json").get("enregistrement_campagne")[0].get("niveaux")[0].get("plateaux")[0].get("score").get("duree"), 1350)
+	assert_eq(_relire_joueur("joueur_alice.json").get("enregistrement_campagne")[0].get("niveaux")[0].get("plateaux")[0].get("score").get("duree"), 1350.0)
 	assert_false(FichiersJsonService.json_file_exists("joueur_bob.json"))
-	assert_eq(_relire_joueur("joueur_charlie.json").get("enregistrement_campagne")[0].get("niveaux")[0].get("plateaux")[0].get("score").get("duree"), 1350)
+	assert_eq(_relire_joueur("joueur_charlie.json").get("enregistrement_campagne")[0].get("niveaux")[0].get("plateaux")[0].get("score").get("duree"), 1350.0)
 	assert_eq(SauvegardeTableauDesScoresService.lire_score_joueur("Alice"), 2321)
 	assert_eq(SauvegardeTableauDesScoresService.lire_score_joueur("Bob"), 0)
 	assert_eq(SauvegardeTableauDesScoresService.lire_score_joueur("Charlie"), 2321)
@@ -537,7 +537,7 @@ func test_migration_v1_0_5_conserve_le_calcul_pour_un_gameplay_inconnu():
 	])
 	_creer_service_sans_nettoyage(_configuration_disque("V1.0.4"))
 
-	assert_eq(_relire_joueur("joueur_alice.json").get("enregistrement_campagne")[0].get("niveaux")[0].get("plateaux")[0].get("score").get("duree"), 0)
+	assert_eq(_relire_joueur("joueur_alice.json").get("enregistrement_campagne")[0].get("niveaux")[0].get("plateaux")[0].get("score").get("duree"), 0.0)
 	assert_eq(SauvegardeTableauDesScoresService.lire_score_joueur("Alice"), 971)
 
 func test_relancer_apres_migration_ne_migre_plus():
@@ -714,13 +714,13 @@ func test_migration_v0_4_campagne_non_terminee_n_ajoute_pas_de_score_de_fin():
 	var sauvegarde = _migrer_un_joueur("V0.4.0.beta7", _joueur_ancien("Alice", false))
 
 	var campagne_1 = sauvegarde.get("enregistrement_campagne")[0]
-	assert_false(campagne_1.get("score").has("fin_campagne"))
+	assert_false(campagne_1.get("score").has("campagne_reussite"))
 
 func test_migration_v0_4_campagne_terminee_ajoute_le_score_de_fin_de_campagne():
 	var sauvegarde = _migrer_un_joueur("V0.4.0.beta7", _joueur_ancien("Alice", true))
 
 	var campagne_1 = sauvegarde.get("enregistrement_campagne")[0]
-	assert_eq(int(campagne_1.get("score").get("fin_campagne")), 500000)
+	assert_eq(int(campagne_1.get("score").get("campagne_reussite")), 500000)
 
 func test_migration_v0_4_ouvre_une_nouvelle_campagne_apres_la_campagne_1():
 	var sauvegarde = _migrer_un_joueur("V0.4.0.beta7", _joueur_ancien("Alice"))
@@ -938,9 +938,9 @@ func _verifier_campagne_1_migree(ancien: Dictionary, migre: Dictionary) -> void:
 	assert_eq(campagne_1.get("niveaux").size(), ascensions.size(), nom + " : nombre de niveaux")
 	# Une campagne sans plateau restant à jouer est terminée.
 	if ancien.get("plateaux").is_empty():
-		assert_eq(int(campagne_1.get("score").get("fin_campagne")), 500000, nom + " : fin de campagne")
+		assert_eq(int(campagne_1.get("score").get("campagne_reussite")), 500000, nom + " : fin de campagne")
 	else:
-		assert_false(campagne_1.get("score").has("fin_campagne"), nom + " : campagne non terminée")
+		assert_false(campagne_1.get("score").has("campagne_reussite"), nom + " : campagne non terminée")
 
 	for i in range(ascensions.size()):
 		var ascension: Dictionary = ascensions[i]
@@ -1100,8 +1100,8 @@ func test_reel_v0_4_la_campagne_terminee_est_distinguee_de_la_campagne_en_cours(
 
 	var terminee = _relire_joueur(_fichier_joueur(0))
 	var en_cours = _relire_joueur(_fichier_joueur(1))
-	assert_eq(int(terminee.get("enregistrement_campagne")[0].get("score").get("fin_campagne")), 500000)
-	assert_false(en_cours.get("enregistrement_campagne")[0].get("score").has("fin_campagne"))
+	assert_eq(int(terminee.get("enregistrement_campagne")[0].get("score").get("campagne_reussite")), 500000)
+	assert_false(en_cours.get("enregistrement_campagne")[0].get("score").has("campagne_reussite"))
 
 func test_reel_v0_4_le_resultat_a_la_meme_forme_que_la_v1_0_de_reference():
 	_demarrer_avec_fixture("v0_4")

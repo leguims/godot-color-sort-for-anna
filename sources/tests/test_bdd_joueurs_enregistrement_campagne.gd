@@ -154,7 +154,7 @@ func test_un_joueur_absent_retourne_des_valeurs_par_defaut_partout():
 	assert_eq(singleton.enregistrement_campagne_lire_nom_derniere_campagne(), "")
 	assert_false(singleton.enregistrement_campagne_modifier_nom_derniere_campagne("x"))
 	assert_false(singleton.enregistrement_campagne_en_cours())
-	assert_eq(singleton.enregistrement_campagne_lire_score_derniere_fin_campagne(), 0)
+	assert_eq(singleton.enregistrement_campagne_lire_score_derniere_campagne_reussite(), 0)
 	assert_false(singleton.enregistrement_campagne_niveau_existe())
 	assert_eq(singleton.enregistrement_campagne_lire_derniers_niveaux(), [])
 	assert_eq(singleton.enregistrement_campagne_lire_dernier_niveau(), {})
@@ -183,7 +183,7 @@ func test_les_modificateurs_sans_joueur_ne_plantent_pas_et_ne_creent_aucun_fichi
 	singleton.enregistrement_campagne_terminer_campagne()
 	singleton.enregistrement_campagne_terminer_niveau()
 	singleton.enregistrement_campagne_terminer_plateau("passé")
-	singleton.enregistrement_campagne_modifier_score_fin_campagne(10)
+	singleton.enregistrement_campagne_modifier_score_campagne_reussite(10)
 	singleton.enregistrement_campagne_modifier_score_niveau(10)
 	singleton.enregistrement_campagne_modifier_score_niveau_parfait(10)
 	singleton.enregistrement_campagne_modifier_statut_plateau("reussi")
@@ -499,7 +499,7 @@ func test_initialiser_une_nouvelle_campagne_refuse_si_une_campagne_est_en_cours(
 	assert_eq(singleton.enregistrement_campagne().size(), 1)
 
 func test_initialiser_une_nouvelle_campagne_apres_une_campagne_terminee_en_ajoute_une_seconde():
-	_charger([_campagne_enreg("campagne_a", [], 1000.0, 1500.0, {"fin_campagne": 42})], {},
+	_charger([_campagne_enreg("campagne_a", [], 1000.0, 1500.0, {"campagne_reussite": 42})], {},
 		{"nom_campagne": "campagne_b"})
 	assert_true(singleton.enregistrement_campagne_initialiser_une_nouvelle_campagne())
 	assert_eq(singleton.enregistrement_campagne().size(), 2)
@@ -549,39 +549,39 @@ func test_terminer_campagne_sans_enregistrement_ne_cree_rien():
 # ENREGISTREMENT CAMPAGNE : SCORE DE FIN DE CAMPAGNE
 # ---------------------------------------------------------
 
-func test_modifier_et_lire_le_score_fin_campagne():
+func test_modifier_et_lire_le_score_campagne_reussite():
 	_charger([_campagne_enreg("campagne_a", [], 1000.0, 0.0)])
-	assert_eq(singleton.enregistrement_campagne_lire_score_derniere_fin_campagne(), 0)
-	singleton.enregistrement_campagne_modifier_score_fin_campagne(5000)
-	assert_eq(singleton.enregistrement_campagne_lire_score_derniere_fin_campagne(), 5000)
-	assert_eq(singleton.enregistrement_campagne_lire_score_fin_campagne(singleton.enregistrement_campagne_lire_derniere_campagne()), 5000)
-	assert_eq(_derniere_campagne_relue()["score"]["fin_campagne"], 5000.0)
+	assert_eq(singleton.enregistrement_campagne_lire_score_derniere_campagne_reussite(), 0)
+	singleton.enregistrement_campagne_modifier_score_campagne_reussite(5000)
+	assert_eq(singleton.enregistrement_campagne_lire_score_derniere_campagne_reussite(), 5000)
+	assert_eq(singleton.enregistrement_campagne_lire_score_campagne_reussite(singleton.enregistrement_campagne_lire_derniere_campagne()), 5000)
+	assert_eq(_derniere_campagne_relue()["score"]["campagne_reussite"], 5000.0)
 
-func test_modifier_score_fin_campagne_cree_la_cle_score_et_conserve_les_autres_scores():
+func test_modifier_score_campagne_reussite_cree_la_cle_score_et_conserve_les_autres_scores():
 	_charger([_campagne_enreg("campagne_a")])
 	singleton.enregistrement_campagne_lire_derniere_campagne().erase("score")
-	singleton.enregistrement_campagne_modifier_score_fin_campagne(7)
-	assert_eq(singleton.enregistrement_campagne_lire_score_derniere_fin_campagne(), 7)
+	singleton.enregistrement_campagne_modifier_score_campagne_reussite(7)
+	assert_eq(singleton.enregistrement_campagne_lire_score_derniere_campagne_reussite(), 7)
 
 	_charger([_campagne_enreg("campagne_a", [], 1000.0, 0.0, {"autre": 1})])
-	singleton.enregistrement_campagne_modifier_score_fin_campagne(9)
+	singleton.enregistrement_campagne_modifier_score_campagne_reussite(9)
 	assert_eq(singleton.enregistrement_campagne_lire_derniere_campagne()["score"]["autre"], 1.0)
-	assert_eq(singleton.enregistrement_campagne_lire_score_derniere_fin_campagne(), 9)
+	assert_eq(singleton.enregistrement_campagne_lire_score_derniere_campagne_reussite(), 9)
 
-func test_modifier_score_fin_campagne_ne_modifie_que_la_derniere_campagne():
-	_charger([_campagne_enreg("campagne_a", [], 1000.0, 1500.0, {"fin_campagne": 11}), _campagne_enreg("campagne_b")])
-	singleton.enregistrement_campagne_modifier_score_fin_campagne(22)
-	assert_eq(singleton.enregistrement_campagne_lire_score_fin_campagne(singleton.enregistrement_campagne_lire_campagne("campagne_a")), 11)
-	assert_eq(singleton.enregistrement_campagne_lire_score_derniere_fin_campagne(), 22)
+func test_modifier_score_campagne_reussite_ne_modifie_que_la_derniere_campagne():
+	_charger([_campagne_enreg("campagne_a", [], 1000.0, 1500.0, {"campagne_reussite": 11}), _campagne_enreg("campagne_b")])
+	singleton.enregistrement_campagne_modifier_score_campagne_reussite(22)
+	assert_eq(singleton.enregistrement_campagne_lire_score_campagne_reussite(singleton.enregistrement_campagne_lire_campagne("campagne_a")), 11)
+	assert_eq(singleton.enregistrement_campagne_lire_score_derniere_campagne_reussite(), 22)
 
-func test_lire_score_fin_campagne_retourne_zero_pour_les_cas_vides():
-	assert_eq(singleton.enregistrement_campagne_lire_score_fin_campagne({}), 0)
-	assert_eq(singleton.enregistrement_campagne_lire_score_fin_campagne({"score": {}}), 0)
-	assert_eq(singleton.enregistrement_campagne_lire_score_fin_campagne({"score": {"fin_campagne": 0}}), 0)
-	assert_eq(singleton.enregistrement_campagne_lire_score_fin_campagne({"score": {"fin_campagne": 12}}), 12)
+func test_lire_score_campagne_reussite_retourne_zero_pour_les_cas_vides():
+	assert_eq(singleton.enregistrement_campagne_lire_score_campagne_reussite({}), 0)
+	assert_eq(singleton.enregistrement_campagne_lire_score_campagne_reussite({"score": {}}), 0)
+	assert_eq(singleton.enregistrement_campagne_lire_score_campagne_reussite({"score": {"campagne_reussite": 0}}), 0)
+	assert_eq(singleton.enregistrement_campagne_lire_score_campagne_reussite({"score": {"campagne_reussite": 12}}), 12)
 	_charger()
-	singleton.enregistrement_campagne_modifier_score_fin_campagne(5)
-	assert_eq(singleton.enregistrement_campagne_lire_score_derniere_fin_campagne(), 0)
+	singleton.enregistrement_campagne_modifier_score_campagne_reussite(5)
+	assert_eq(singleton.enregistrement_campagne_lire_score_derniere_campagne_reussite(), 0)
 
 func test_lire_score_total_campagne_additionne_les_scores_enregistres():
 	var campagne = _campagne_enreg("campagne_a", [
@@ -590,7 +590,7 @@ func test_lire_score_total_campagne_additionne_les_scores_enregistres():
 			_plateau("P2", "passé", 110.0, 120.0, 1, "CLASSIQUE", {})
 		], 0.0, 0.0, {"niveau": 40, "niveau_parfait": 50}),
 		_niveau("niveau_2", [_plateau("P3", "reussi", 100.0, 110.0, 1, "CLASSIQUE", {"duree": 60})])
-	], 1000.0, 0.0, {"fin_campagne": 100})
+	], 1000.0, 0.0, {"campagne_reussite": 100})
 	assert_eq(singleton.enregistrement_campagne_lire_score_total_campagne(campagne), 300)
 	assert_eq(singleton.enregistrement_campagne_lire_score_total_campagne({}), 0)
 
@@ -792,19 +792,19 @@ func test_inserer_campagne_importe_une_nouvelle_campagne_sans_ses_niveaux():
 	assert_eq(_relire()["enregistrement_campagne"].size(), 1)
 
 func test_inserer_campagne_existante_remplace_uniquement_le_score():
-	_charger([_campagne_enreg("campagne_x", [_niveau("niveau_1")], 1.0, 2.0, {"fin_campagne": 1})])
+	_charger([_campagne_enreg("campagne_x", [_niveau("niveau_1")], 1.0, 2.0, {"campagne_reussite": 1})])
 	singleton.enregistrement_campagne_inserer_campagne("campagne_x",
-		{"campagne": "campagne_x", "date_debut": 99.0, "score": {"fin_campagne": 77}})
+		{"campagne": "campagne_x", "date_debut": 99.0, "score": {"campagne_reussite": 77}})
 	assert_eq(singleton.enregistrement_campagne().size(), 1)
 	var campagne = singleton.enregistrement_campagne_lire_campagne("campagne_x")
 	assert_eq(campagne.get("date_debut"), 1.0)
 	assert_eq(campagne.get("niveaux").size(), 1)
-	assert_eq(singleton.enregistrement_campagne_lire_score_fin_campagne(campagne), 77)
+	assert_eq(singleton.enregistrement_campagne_lire_score_campagne_reussite(campagne), 77)
 
 func test_inserer_campagne_existante_avec_score_vide_conserve_le_score():
-	_charger([_campagne_enreg("campagne_x", [], 1.0, 2.0, {"fin_campagne": 5})])
+	_charger([_campagne_enreg("campagne_x", [], 1.0, 2.0, {"campagne_reussite": 5})])
 	singleton.enregistrement_campagne_inserer_campagne("campagne_x", {"campagne": "campagne_x", "score": {}})
-	assert_eq(singleton.enregistrement_campagne_lire_score_fin_campagne(singleton.enregistrement_campagne_lire_campagne("campagne_x")), 5)
+	assert_eq(singleton.enregistrement_campagne_lire_score_campagne_reussite(singleton.enregistrement_campagne_lire_campagne("campagne_x")), 5)
 
 func test_inserer_campagne_recree_la_liste_si_la_cle_est_absente():
 	_charger()
@@ -823,7 +823,7 @@ func test_importer_une_campagne_complete_conserve_tous_les_niveaux_et_plateaux()
 		"campagne": "campagne_x",
 		"date_debut": 5.0,
 		"date_fin": 9.0,
-		"score": {"fin_campagne": 123},
+		"score": {"campagne_reussite": 123},
 		"niveaux": [
 			_niveau("niveau_1", [_plateau("P1")], 6.0, 8.0),
 			_niveau("niveau_2", [_plateau("P2")], 10.0, 12.0)
@@ -1329,7 +1329,7 @@ func test_scenario_deux_campagnes_successives_sont_independantes():
 	singleton.enregistrement_campagne_initialiser_un_nouveau_niveau()
 	singleton.commencer_un_plateau()
 	singleton.gagner_un_plateau()
-	singleton.enregistrement_campagne_modifier_score_fin_campagne(100)
+	singleton.enregistrement_campagne_modifier_score_campagne_reussite(100)
 	singleton._on_progression_campagne_service_fin_niveau()
 	singleton._on_progression_campagne_service_fin_campagne()
 
@@ -1337,8 +1337,8 @@ func test_scenario_deux_campagnes_successives_sont_independantes():
 	singleton.lire_sauvegarde()["nom_campagne"] = "campagne_b"
 	assert_true(singleton.enregistrement_campagne_initialiser_une_nouvelle_campagne())
 	assert_eq(singleton.enregistrement_campagne().size(), 2)
-	assert_eq(singleton.enregistrement_campagne_lire_score_derniere_fin_campagne(), 0)
-	assert_eq(singleton.enregistrement_campagne_lire_score_fin_campagne(singleton.enregistrement_campagne_lire_campagne("campagne_a")), 100)
+	assert_eq(singleton.enregistrement_campagne_lire_score_derniere_campagne_reussite(), 0)
+	assert_eq(singleton.enregistrement_campagne_lire_score_campagne_reussite(singleton.enregistrement_campagne_lire_campagne("campagne_a")), 100)
 	assert_false(singleton.enregistrement_campagne_niveau_existe())
 	assert_eq(singleton.enregistrement_campagne_lire_valeur_niveau_joueur(), 0)
 	assert_true(singleton.enregistrement_campagne_initialiser_un_nouveau_niveau())

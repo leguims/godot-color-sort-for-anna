@@ -118,7 +118,6 @@ func test_campagne_et_niveau_statistiques():
 
 	assert_true(abs(service.niveau_taux_completion() - (2.0 / 3.0)) < 0.0001)
 	assert_eq(service.niveau_terminees(), 1)
-	assert_eq(service.niveau_longueur_max(), 3)
 
 	var infos_taux = service.niveau_taux_reussite_infos()
 	assert_true(abs(infos_taux.get("taux_min") - 0.75) < 0.0001)
@@ -129,9 +128,9 @@ func test_campagne_et_niveau_statistiques():
 
 func test_plateau_statistiques():
 	# 5 plateaux réussis, 1 essai abandonné : 5 plateaux joués pour 6 essais
-	assert_eq(service.plateau_nombre_de_plateaux_joues(), 5)
-	assert_eq(service.plateau_nombre_essais_de_plateaux(), 6)
-	assert_true(abs(service.plateau_taux_de_reussite() - (5.0 / 6.0)) < 0.0001)
+	assert_eq(service.plateau_nombre_de_plateaux_reussis(), 5)
+	assert_eq(service.plateau_nombre_essais_de_plateaux_reussis(), 6)
+	assert_true(abs(service.plateau_taux_de_reussite_de_plateaux_reussis() - (5.0 / 6.0)) < 0.0001)
 	assert_true(abs(service.plateau_taux_de_realisation() - 1.0) < 0.0001)
 	assert_true(abs(service.campagne_temps_total_en_s() - 68.0) < 0.0001)
 	# Temps de tous les essais / nombre de plateaux réussis
@@ -156,7 +155,7 @@ func test_statistiques_couvrent_les_branches_sans_plateaux_et_egalites():
 	SauvegardeBddJoueursService._sauvegarde_joueur["enregistrement_campagne"][0]["niveaux"] = []
 	assert_eq(service.nombre_niveaux_termines(), 0)
 	assert_eq(service.duree_moyenne_niveaux_terminees_en_s(), 0.0)
-	assert_eq(service.taux_de_reussite_des_plateaux(), 0.0)
+	assert_eq(service.taux_de_reussite_des_plateaux_reussis(), 0.0)
 	assert_eq(service.taux_completion_niveau(), 0.0)
 	assert_eq(service.plateau_le_plus_rapide_les_infos().get("temps_en_s"), 0.0)
 	assert_eq(service.plateau_le_plus_lent_les_infos().get("temps_en_s"), 0.0)
@@ -229,22 +228,24 @@ func test_niveau_taux_reussite_les_infos_traite_les_branchs_fallbacks():
 		{"niveau": "niveau_2", "date_debut": 1700002000, "date_fin": 1700003000, "plateaux": []}
 	]
 	var infos_2 = service.niveau_taux_reussite_les_infos()
-	assert_true(abs(infos_2.get("taux_min") - 0.5) < 0.0001)
+	assert_true(abs(infos_2.get("taux_min") - 1.0) < 0.0001)
 	assert_eq(infos_2.get("taux_min_lg"), 1)
-	assert_true(abs(infos_2.get("taux_max") - 0.5) < 0.0001)
+	assert_true(abs(infos_2.get("taux_max") - 1.0) < 0.0001)
 	assert_eq(infos_2.get("taux_max_lg"), 1)
 
 func test_reussis_abandonnes_par_niveau_et_completion_niveau_couvrent_les_zeros():
-	var par_niveau = service.nombre_de_plateau_reussis_abandonnes_passes_pour_niveau("niveau_2")
+	var par_niveau = service.nombre_de_plateau_reussis_abandonnes_passes_pour_niveau_particulier(_niveaux()[1])
 	assert_eq(par_niveau.get("reussis"), 2)
-	assert_eq(par_niveau.get("abandonnes"), 0)
+	assert_eq(par_niveau.get("reussis_abandonnes"), 0)
 	assert_true(abs(service.taux_completion_niveau() - (2.0 / 3.0)) < 0.0001)
 
 	SauvegardeBddJoueursService._sauvegarde_joueur["campagne"] = {"niveau_99": []}
 	SauvegardeBddJoueursService._sauvegarde_joueur["enregistrement_campagne"][0]["niveaux"] = [
 		{"niveau": "niveau_99", "date_debut": 1700000000, "date_fin": 1700001000, "plateaux": []}
 	]
-	assert_eq(service.nombre_de_plateau_reussis_abandonnes_passes_pour_niveau("niveau_99").get("reussis"), 0)
+	assert_eq(service.nombre_de_plateau_reussis_abandonnes_passes_pour_niveau_particulier(
+		{"niveau": "niveau_99", "plateaux": []}
+	).get("reussis"), 0)
 	assert_true(abs(service.taux_completion_niveau()) < 0.0001)
 
 func test_plateaux_passes_sont_comptes_et_interrompent_les_series_de_victoires():
@@ -274,14 +275,15 @@ func test_plateaux_passes_sont_comptes_et_interrompent_les_series_de_victoires()
 
 	assert_eq(service.nombre_de_plateau_reussis_abandonnes_passes(), {
 		"reussis": 5,
-		"abandonnes": 1,
-		"passes": 1
+		"reussis_abandonnes": 1,
+		"passes": 1,
+		"passes_abandonnes": 0
 	})
-	# Plateaux joués = réussis + passés ; essais = joués + abandonnés
-	assert_eq(service.nombre_de_plateaux_joues(), 6)
-	assert_eq(service.nombre_essais_de_plateaux(), 7)
+	# Les abandons ne sont comptés qu'une fois le plateau résolu.
+	assert_eq(service.nombre_de_plateaux_reussis(), 5)
+	assert_eq(service.nombre_essais_de_plateaux_reussis(), 6)
 	assert_true(abs(service.taux_de_realisation_des_plateaux() - (5.0 / 6.0)) < 0.0001)
-	assert_true(abs(service.taux_de_reussite_des_plateaux() - (5.0 / 7.0)) < 0.0001)
+	assert_true(abs(service.taux_de_reussite_des_plateaux_reussis() - (5.0 / 6.0)) < 0.0001)
 	assert_eq(service.serie_de_victoire_maximum(), 2)
 
 func test_statistiques_excluent_les_donnees_a_la_date_de_debut_de_campagne():
@@ -306,8 +308,8 @@ func test_statistiques_excluent_les_donnees_a_la_date_de_debut_de_campagne():
 
 	assert_eq(service.nombre_de_plateaux_totaux(), 8)
 	assert_true(abs(service.taux_completion_campagne() - (5.0 / 8.0)) < 0.0001)
-	assert_eq(service.plateau_nombre_de_plateaux_joues(), 5)
-	assert_eq(service.plateau_nombre_essais_de_plateaux(), 6)
+	assert_eq(service.plateau_nombre_de_plateaux_reussis(), 5)
+	assert_eq(service.plateau_nombre_essais_de_plateaux_reussis(), 6)
 	assert_true(abs(service.campagne_temps_total_en_s() - 68.0) < 0.0001)
 	assert_eq(service.campagne_serie_max_reussite(), 4)
 	assert_eq(service.detail_score_cumule().get("rapidite"), 135)
@@ -324,7 +326,7 @@ func test_duree_moyenne_des_niveaux_termines_ne_compte_que_leurs_plateaux():
 	assert_eq(service.duree_moyenne_niveaux_terminees_en_s(), 0.0)
 
 func test_gameplay_statistiques_classique():
-	assert_eq(service.classique_nombre_de_plateaux_joues(), 3)
+	assert_eq(service.classique_nombre_de_plateaux_reussis(), 3)
 	assert_true(abs(service.classique_taux_de_reussite() - 1.0) < 0.0001)
 	assert_true(abs(service.classique_temps_moyen_en_s() - (34.0 / 3.0)) < 0.0001)
 
@@ -342,8 +344,8 @@ func test_gameplay_statistiques_classique():
 	assert_eq(plus_galere.get("difficulte"), 1)
 
 func test_gameplay_statistiques_qui_perd_gagne():
-	assert_eq(service.qui_perd_gagne_nombre_de_plateaux_joues(), 2)
-	assert_eq(service.qui_perd_gagne_nombre_essais_de_plateaux(), 3)
+	assert_eq(service.qui_perd_gagne_nombre_de_plateaux_reussis(), 2)
+	assert_eq(service.qui_perd_gagne_nombre_essais_de_plateaux_reussis(), 3)
 	assert_true(abs(service.qui_perd_gagne_taux_de_reussite() - (2.0 / 3.0)) < 0.0001)
 	assert_true(abs(service.qui_perd_gagne_temps_moyen_en_s() - (34.0 / 2.0)) < 0.0001)
 
@@ -362,7 +364,7 @@ func test_gameplay_statistiques_qui_perd_gagne():
 
 func test_gameplay_statistiques_sans_plateaux_retourne_zero():
 	SauvegardeBddJoueursService._sauvegarde_joueur["enregistrement_campagne"][0]["niveaux"] = []
-	assert_eq(service.classique_nombre_de_plateaux_joues(), 0)
+	assert_eq(service.classique_nombre_de_plateaux_reussis(), 0)
 	assert_eq(service.classique_taux_de_reussite(), 0.0)
 	assert_eq(service.classique_temps_moyen_en_s(), 0.0)
 	assert_eq(service.classique_plus_rapide_infos().get("temps_en_s"), 0.0)
@@ -376,11 +378,12 @@ func test_score_detail_cumule_et_pourcentages():
 	assert_eq(detail.get("reussite"), 430)
 	assert_eq(detail.get("niveau"), 120)
 	assert_eq(detail.get("niveau_parfait"), 50)
-	assert_eq(detail.get("fin_campagne"), 0)
+	assert_eq(detail.get("campagne_reussite"), 0)
+	assert_eq(detail.get("campagne_completion"), 0)
 
 	# Le total est la somme des détails (ici 735), et les parts sont calculées dessus
 	var total = detail.get("rapidite") + detail.get("reussite") + detail.get("niveau") \
-		+ detail.get("niveau_parfait") + detail.get("fin_campagne")
+		+ detail.get("niveau_parfait") + detail.get("campagne_reussite") + detail.get("campagne_completion")
 	assert_eq(total, 735)
 	assert_eq(service.score_total(), total)
 	assert_eq(service.score(), "735")
@@ -397,8 +400,9 @@ func test_score_detail_cumule_et_pourcentages():
 func test_score_pourcentage_fin_campagne_quand_la_campagne_est_terminee():
 	# Campagne terminée <=> plus aucun niveau actif dans 'campagne'.
 	SauvegardeBddJoueursService._sauvegarde_joueur["campagne"] = {}
-	var score_fin_campagne = roundi(ScoreService.FIN_CAMPAGNE * service.campagne_taux_reussite())
-	SauvegardeBddJoueursService._sauvegarde_joueur["enregistrement_campagne"][0]["score"]["fin_campagne"] = score_fin_campagne
+	var score_fin_campagne = roundi(ScoreService.FIN_CAMPAGNE_REUSSITE * service.campagne_taux_reussite())
+	SauvegardeBddJoueursService._sauvegarde_joueur["enregistrement_campagne"][0]["score"]["campagne_reussite"] = score_fin_campagne
+	SauvegardeBddJoueursService._sauvegarde_joueur["enregistrement_campagne"][0]["score"]["campagne_completion"] = 0
 	assert_true(ProgressionCampagneService.la_campagne_est_terminee())
 	assert_true(abs(service.score_pourcentage_fin_campagne() - (float(score_fin_campagne) / service.score_total())) < 0.0001)
 
@@ -435,7 +439,7 @@ func _campagne_suivante() -> Dictionary:
 		"campagne": "campagne_suivante",
 		"date_debut": DATE_VALIDE + 100000,
 		"date_fin": 0,
-		"score": {"fin_campagne": 900},
+		"score": {"campagne_reussite": 900, "campagne_completion": 0},
 		"niveaux": [{
 			"niveau": "niveau_1",
 			"date_debut": DATE_VALIDE + 100000,
@@ -465,7 +469,7 @@ func test_score_total_pourcentages_appel_direct_egal_aux_alias():
 	assert_almost_eq(service.score_total_pourcentage_niveau_parfait(), 50.0 / 735.0, 0.0001)
 
 func test_score_total_pourcentage_une_seule_composante_vaut_un():
-	SauvegardeBddJoueursService._sauvegarde_joueur["enregistrement_campagne"][0]["score"] = {"fin_campagne": 500}
+	SauvegardeBddJoueursService._sauvegarde_joueur["enregistrement_campagne"][0]["score"] = {"campagne_reussite": 500}
 	_definir_niveaux([])
 	assert_eq(service.score_total(), 500)
 	assert_eq(service.score_total_pourcentage_fin_campagne(), 1.0)
@@ -475,7 +479,7 @@ func test_score_total_pourcentage_une_seule_composante_vaut_un():
 	assert_eq(service.score_total_pourcentage_niveau_parfait(), 0.0)
 
 func test_score_formate_avec_separateur_de_milliers():
-	SauvegardeBddJoueursService._sauvegarde_joueur["enregistrement_campagne"][0]["score"] = {"fin_campagne": 1234567}
+	SauvegardeBddJoueursService._sauvegarde_joueur["enregistrement_campagne"][0]["score"] = {"campagne_reussite": 1234567}
 	_definir_niveaux([])
 	assert_eq(service.score_total(), 1234567)
 	assert_eq(service.score(), "1.234.567")
@@ -487,16 +491,16 @@ func test_score_zero_sans_donnees():
 func test_detail_score_fin_campagne_ignore_si_campagne_commencee_avant_la_date_de_debut():
 	var campagne = SauvegardeBddJoueursService._sauvegarde_joueur["enregistrement_campagne"][0]
 	campagne["date_debut"] = 1000
-	campagne["score"]["fin_campagne"] = 500
+	campagne["score"]["campagne_reussite"] = 500
 	var detail = service.detail_score_cumule()
-	assert_eq(detail.get("fin_campagne"), 0)
+	assert_eq(detail.get("campagne_reussite"), 0)
 	assert_eq(detail.get("niveau"), 120)
 
 func test_detail_score_fin_campagne_pris_en_compte_a_la_date_exacte_de_debut():
 	var campagne = SauvegardeBddJoueursService._sauvegarde_joueur["enregistrement_campagne"][0]
 	campagne["date_debut"] = SauvegardeConfigurationService.lire_la_date_debut_campagne_timestamp()
-	campagne["score"]["fin_campagne"] = 500
-	assert_eq(service.detail_score_cumule().get("fin_campagne"), 500)
+	campagne["score"]["campagne_reussite"] = 500
+	assert_eq(service.detail_score_cumule().get("campagne_reussite"), 500)
 
 func test_detail_score_cumule_ignore_les_niveaux_et_plateaux_anterieurs_a_la_date_de_debut():
 	var date_debut = SauvegardeConfigurationService.lire_la_date_debut_campagne_timestamp()
@@ -521,7 +525,7 @@ func test_detail_score_cumule_sans_joueur_ni_donnees():
 	assert_eq(detail.get("reussite"), 0)
 	assert_eq(detail.get("niveau"), 0)
 	assert_eq(detail.get("niveau_parfait"), 0)
-	assert_eq(detail.get("fin_campagne"), 0)
+	assert_eq(detail.get("campagne_reussite"), 0)
 	assert_eq(service.score_total(), 0)
 
 func test_detail_score_cumule_a_la_date_exacte_de_debut_incoherent_avec_les_autres_statistiques():
@@ -533,8 +537,8 @@ func test_detail_score_cumule_a_la_date_exacte_de_debut_incoherent_avec_les_autr
 	_definir_niveaux([niveau])
 	assert_eq(service.detail_score_cumule().get("niveau"), 7)
 	assert_eq(service.nombre_niveaux_termines(), 0)
-	assert_eq(service.nombre_de_plateaux_joues(), 0)
-	assert_eq(service.nombre_essais_de_plateaux(), 0)
+	assert_eq(service.nombre_de_plateaux_reussis(), 0)
+	assert_eq(service.nombre_essais_de_plateaux_reussis(), 0)
 
 
 # ---------------------------------------------------------
@@ -556,14 +560,12 @@ func test_statistiques_sans_enregistrement_de_campagne():
 	assert_eq(service.nombre_niveaux_termines(), 0)
 	assert_eq(service.niveau_terminees(), 0)
 	assert_eq(service.duree_moyenne_niveaux_terminees_en_s(), 0.0)
-	assert_eq(service.nombre_de_plateau_reussis_abandonnes_passes(), {"reussis": 0, "abandonnes": 0, "passes": 0})
-	assert_eq(service.nombre_de_plateaux_joues(), 0)
-	assert_eq(service.nombre_essais_de_plateaux(), 0)
-	assert_eq(service.taux_de_reussite_des_plateaux(), 0.0)
+	assert_eq(service.nombre_de_plateau_reussis_abandonnes_passes(), {"reussis": 0, "reussis_abandonnes": 0, "passes": 0, "passes_abandonnes": 0})
+	assert_eq(service.nombre_de_plateaux_reussis(), 0)
+	assert_eq(service.nombre_essais_de_plateaux_reussis(), 0)
+	assert_eq(service.taux_de_reussite_des_plateaux_reussis(), 0.0)
 	assert_eq(service.taux_de_realisation_des_plateaux(), 0.0)
 	assert_eq(service.campagne_taux_reussite(), 0.0)
-	assert_eq(service.longueur_max_niveau_termine(), 0)
-	assert_eq(service.niveau_longueur_max(), 0)
 	assert_eq(service.serie_de_victoire_maximum(), 0)
 	assert_eq(service.campagne_serie_max_reussite(), 0)
 	assert_eq(service.plateau_le_temps_moyen_en_s(), 0.0)
@@ -584,11 +586,10 @@ func test_statistiques_sans_joueur_selectionne():
 	assert_eq(service.taux_completion_campagne(), 0.0)
 	assert_eq(service.taux_completion_niveau(), 0.0)
 	assert_eq(service.nombre_niveaux_termines(), 0)
-	assert_eq(service.taux_de_reussite_des_plateaux(), 0.0)
-	assert_eq(service.longueur_max_niveau_termine(), 0)
+	assert_eq(service.taux_de_reussite_des_plateaux_reussis(), 0.0)
 	assert_eq(service.serie_de_victoire_maximum(), 0)
 	assert_eq(service.plateau_le_plus_galere_les_infos().get("essais"), 0)
-	assert_eq(service.classique_nombre_de_plateaux_joues(), 0)
+	assert_eq(service.classique_nombre_de_plateaux_reussis(), 0)
 	assert_eq(service.qui_perd_gagne_taux_de_reussite(), 0.0)
 
 func test_taux_completion_campagne_vaut_un_quand_il_ne_reste_aucun_plateau():
@@ -625,19 +626,19 @@ func test_plateaux_en_cours_ne_sont_ni_acheves_ni_comptes_dans_le_taux_de_reussi
 		_plateau("A", "reussi", 5, 1),
 		_plateau("B", "en cours", 0, 1)
 	], false)])
-	assert_eq(service.nombre_de_plateau_reussis_abandonnes_passes(), {"reussis": 1, "abandonnes": 0, "passes": 0})
-	assert_eq(service.nombre_de_plateaux_joues(), 1)
-	assert_eq(service.nombre_essais_de_plateaux(), 1)
-	assert_eq(service.taux_de_reussite_des_plateaux(), 1.0)
+	assert_eq(service.nombre_de_plateau_reussis_abandonnes_passes(), {"reussis": 1, "reussis_abandonnes": 0, "passes": 0, "passes_abandonnes": 0})
+	assert_eq(service.nombre_de_plateaux_reussis(), 1)
+	assert_eq(service.nombre_essais_de_plateaux_reussis(), 1)
+	assert_eq(service.taux_de_reussite_des_plateaux_reussis(), 1.0)
 
 func test_taux_de_reussite_nul_quand_aucun_plateau_reussi():
 	_definir_niveaux([_niveau("niveau_1", [
 		_plateau("A", "abandonné", 5, 1),
 		_plateau("B", "passé", 0, 1)
 	])])
-	assert_eq(service.nombre_de_plateaux_joues(), 1)
-	assert_eq(service.nombre_essais_de_plateaux(), 2)
-	assert_eq(service.taux_de_reussite_des_plateaux(), 0.0)
+	assert_eq(service.nombre_de_plateaux_reussis(), 0)
+	assert_eq(service.nombre_essais_de_plateaux_reussis(), 0)
+	assert_eq(service.taux_de_reussite_des_plateaux_reussis(), 0.0)
 	assert_eq(service.taux_de_realisation_des_plateaux(), 0.0)
 
 
@@ -649,33 +650,33 @@ func test_statistiques_ignorent_les_campagnes_precedentes():
 	var ancienne = _campagne_suivante()
 	ancienne["campagne"] = "campagne_ancienne"
 	ancienne["date_debut"] = DATE_VALIDE - 5000
-	ancienne["score"] = {"fin_campagne": 777777}
+	ancienne["score"] = {"campagne_reussite": 777777, "campagne_completion": 0}
 	SauvegardeBddJoueursService._sauvegarde_joueur["enregistrement_campagne"].push_front(ancienne)
 	assert_eq(service.nombre_de_plateau_acheves(), 5)
-	assert_eq(service.nombre_de_plateau_reussis_abandonnes_passes(), {"reussis": 5, "abandonnes": 1, "passes": 0})
+	assert_eq(service.nombre_de_plateau_reussis_abandonnes_passes(), {"reussis": 5, "reussis_abandonnes": 1, "passes": 0, "passes_abandonnes": 0})
 	assert_eq(service.nombre_niveaux_termines(), 1)
 	assert_eq(service.campagne_temps_total_en_s(), 68.0)
 	assert_eq(service.campagne_serie_max_reussite(), 4)
 	var detail = service.detail_score_cumule()
-	assert_eq(detail.get("fin_campagne"), 0)
+	assert_eq(detail.get("campagne_reussite"), 0)
+	assert_eq(detail.get("campagne_completion"), 0)
 	assert_eq(service.score_total(), 735)
 
 func test_statistiques_ne_lisent_que_la_derniere_campagne():
 	SauvegardeBddJoueursService._sauvegarde_joueur["enregistrement_campagne"].append(_campagne_suivante())
-	assert_eq(service.nombre_de_plateau_reussis_abandonnes_passes(), {"reussis": 1, "abandonnes": 1, "passes": 0})
-	assert_eq(service.nombre_de_plateaux_joues(), 1)
-	assert_eq(service.nombre_essais_de_plateaux(), 2)
+	assert_eq(service.nombre_de_plateau_reussis_abandonnes_passes(), {"reussis": 1, "reussis_abandonnes": 0, "passes": 0, "passes_abandonnes": 0})
+	assert_eq(service.nombre_de_plateaux_reussis(), 1)
+	assert_eq(service.nombre_essais_de_plateaux_reussis(), 1)
 	assert_eq(service.nombre_de_plateau_acheves(), 1)
 	assert_eq(service.nombre_de_plateau_inacheves(), 3)
 	assert_eq(service.nombre_de_plateaux_totaux(), 4)
 	assert_almost_eq(service.taux_completion_campagne(), 0.25, 0.0001)
-	assert_almost_eq(service.campagne_taux_reussite(), 0.5, 0.0001)
+	assert_almost_eq(service.campagne_taux_reussite(), 1.0, 0.0001)
 	assert_eq(service.campagne_serie_max_reussite(), 1)
 	assert_eq(service.nombre_niveaux_termines(), 1)
-	assert_eq(service.niveau_longueur_max(), 1)
 	assert_eq(service.duree_totale_plateaux_tous_les_niveaux_en_s(), {"toutes": 10.0, "terminees": 10.0})
 	assert_eq(service.duree_moyenne_niveaux_terminees_en_s(), 10.0)
-	assert_eq(service.plateau_le_temps_moyen_en_s(), 10.0)
+	assert_eq(service.plateau_le_temps_moyen_en_s(), 4.0)
 	assert_eq(service.plateau_le_plus_rapide_les_infos(), {"temps_en_s": 4.0, "niveau": 1, "difficulte": 3})
 	assert_eq(service.plateau_le_plus_lent_les_infos(), {"temps_en_s": 6.0, "niveau": 1, "difficulte": 5})
 	assert_eq(service.plateau_le_plus_galere_les_infos(), {"nom": "N1", "essais": 1, "niveau": 1, "difficulte": 3})
@@ -688,12 +689,13 @@ func test_detail_score_et_gameplay_de_la_derniere_campagne():
 	assert_eq(detail.get("reussite"), 10)
 	assert_eq(detail.get("niveau"), 40)
 	assert_eq(detail.get("niveau_parfait"), 0)
-	assert_eq(detail.get("fin_campagne"), 900)
+	assert_eq(detail.get("campagne_reussite"), 900)
+	assert_eq(detail.get("campagne_completion"), 0)
 	assert_eq(service.score_total(), 958)
-	assert_eq(service.classique_nombre_de_plateaux_joues(), 1)
+	assert_eq(service.classique_nombre_de_plateaux_reussis(), 1)
 	assert_eq(service.classique_taux_de_reussite(), 1.0)
-	assert_eq(service.qui_perd_gagne_nombre_de_plateaux_joues(), 0)
-	assert_eq(service.qui_perd_gagne_nombre_essais_de_plateaux(), 1)
+	assert_eq(service.qui_perd_gagne_nombre_de_plateaux_reussis(), 0)
+	assert_eq(service.qui_perd_gagne_nombre_essais_de_plateaux_reussis(), 0)
 
 
 # ---------------------------------------------------------
@@ -730,42 +732,6 @@ func test_duree_totale_ignore_les_plateaux_sans_duree_et_les_plateaux_anterieurs
 	])])
 	assert_eq(service.duree_totale_plateaux_tous_les_niveaux_en_s(), {"toutes": 12.5, "terminees": 12.5})
 
-func test_niveau_longueur_max_retient_le_plus_long_niveau_termine():
-	_definir_niveaux([
-		_niveau("niveau_1", [_plateau("A", "reussi", 1, 1), _plateau("B", "reussi", 1, 1)], true),
-		_niveau("niveau_2", [
-			_plateau("C", "reussi", 1, 1), _plateau("D", "reussi", 1, 1),
-			_plateau("E", "reussi", 1, 1), _plateau("F", "reussi", 1, 1),
-			_plateau("G", "abandonné", 1, 1), _plateau("H", "abandonné", 1, 1)
-		], true),
-		_niveau("niveau_3", [_plateau("I", "reussi", 1, 1), _plateau("J", "reussi", 1, 1), _plateau("K", "reussi", 1, 1), _plateau("L", "reussi", 1, 1), _plateau("M", "reussi", 1, 1)], false)
-	])
-	assert_eq(service.longueur_max_niveau_termine(), 4)
-	assert_eq(service.niveau_longueur_max(), 4)
-
-func test_longueur_max_ignore_niveau_termine_sans_plateaux_et_niveau_anterieur():
-	var date_debut = SauvegardeConfigurationService.lire_la_date_debut_campagne_timestamp()
-	_definir_niveaux([
-		_niveau("niveau_1", [], true),
-		_niveau("niveau_0", [_plateau("A", "reussi", 1, 1), _plateau("B", "reussi", 1, 1)], true, date_debut - 10)
-	])
-	assert_eq(service.longueur_max_niveau_termine(), 0)
-
-func test_longueur_max_niveau_termine_ne_compte_pas_les_plateaux_passes():
-	# Comportement actuel (discutable) : seuls les plateaux 'reussi' comptent dans la longueur.
-	_definir_niveaux([_niveau("niveau_1", [
-		_plateau("A", "reussi", 1, 1), _plateau("B", "reussi", 1, 1),
-		_plateau("C", "passé", 0, 1), _plateau("D", "passé", 0, 1)
-	], true)])
-	assert_eq(service.longueur_max_niveau_termine(), 2)
-
-func test_longueur_max_niveau_termine_ex_aequo_garde_le_premier():
-	_definir_niveaux([
-		_niveau("niveau_1", [_plateau("A", "reussi", 1, 1), _plateau("B", "reussi", 1, 1)], true),
-		_niveau("niveau_2", [_plateau("C", "reussi", 1, 1), _plateau("D", "reussi", 1, 1)], true)
-	])
-	assert_eq(service.longueur_max_niveau_termine(), 2)
-
 func test_niveau_taux_reussite_infos_retourne_les_niveaux_min_et_max():
 	_definir_niveaux([
 		_niveau("niveau_1", [_plateau("A", "reussi", 1, 1), _plateau("B", "abandonné", 1, 1)], true),
@@ -773,9 +739,9 @@ func test_niveau_taux_reussite_infos_retourne_les_niveaux_min_et_max():
 		_niveau("niveau_3", [_plateau("F", "passé", 0, 1)], true)
 	])
 	var infos = service.niveau_taux_reussite_les_infos()
-	assert_eq(infos.get("taux_min"), 0.0)
-	assert_eq(infos.get("taux_min_lg"), 0)
-	assert_eq(infos.get("taux_min_niveau"), 3)
+	assert_eq(infos.get("taux_min"), 1.0)
+	assert_eq(infos.get("taux_min_lg"), 1)
+	assert_eq(infos.get("taux_min_niveau"), 1)
 	assert_eq(infos.get("taux_max"), 1.0)
 	assert_eq(infos.get("taux_max_lg"), 3)
 	assert_eq(infos.get("taux_max_niveau"), 2)
@@ -787,8 +753,8 @@ func test_niveau_taux_reussite_infos_ex_aequo_cherche_le_niveau_min_et_le_niveau
 		_niveau("niveau_5", [_plateau("C", "reussi", 1, 1), _plateau("D", "abandonné", 1, 1)], true)
 	])
 	var infos = service.niveau_taux_reussite_les_infos()
-	assert_eq(infos.get("taux_min"), 0.5)
-	assert_eq(infos.get("taux_max"), 0.5)
+	assert_eq(infos.get("taux_min"), 1.0)
+	assert_eq(infos.get("taux_max"), 1.0)
 	assert_eq(infos.get("taux_min_niveau"), 4)
 	assert_eq(infos.get("taux_max_niveau"), 5)
 
@@ -802,12 +768,14 @@ func test_reussis_abandonnes_passes_pour_niveau():
 		_niveau("niveau_1", [_plateau("A", "reussi", 1, 1), _plateau("B", "passé", 0, 1)], true),
 		_niveau("niveau_2", [_plateau("C", "abandonné", 1, 1), _plateau("D", "abandonné", 1, 1), _plateau("E", "reussi", 1, 1)], true)
 	])
-	assert_eq(service.nombre_de_plateau_reussis_abandonnes_passes_pour_niveau("niveau_1"),
-		{"niveau": "niveau_1", "reussis": 1, "abandonnes": 0, "passes": 1})
-	assert_eq(service.nombre_de_plateau_reussis_abandonnes_passes_pour_niveau("niveau_2"),
-		{"niveau": "niveau_2", "reussis": 1, "abandonnes": 2, "passes": 0})
-	assert_eq(service.nombre_de_plateau_reussis_abandonnes_passes_pour_niveau("niveau_inconnu"),
-		{"niveau": "niveau_inconnu", "reussis": 0, "abandonnes": 0, "passes": 0})
+	assert_eq(service.nombre_de_plateau_reussis_abandonnes_passes_pour_niveau_particulier(_niveaux()[0]),
+		{"niveau": "niveau_1", "reussis": 1, "reussis_abandonnes": 0, "passes": 1, "passes_abandonnes": 0})
+	assert_eq(service.nombre_de_plateau_reussis_abandonnes_passes_pour_niveau_particulier(_niveaux()[1]),
+		{"niveau": "niveau_2", "reussis": 1, "reussis_abandonnes": 2, "passes": 0, "passes_abandonnes": 0})
+	assert_eq(service.nombre_de_plateau_reussis_abandonnes_passes_pour_niveau_particulier(
+		{"niveau": "niveau_inconnu", "plateaux": []}
+	),
+		{"niveau": "niveau_inconnu", "reussis": 0, "reussis_abandonnes": 0, "passes": 0, "passes_abandonnes": 0})
 
 func test_taux_completion_niveau_compte_les_plateaux_passes_et_restants():
 	SauvegardeBddJoueursService._sauvegarde_joueur["campagne"] = {"niveau_2": [{"nom": "R", "difficulte": 2}, {"nom": "S", "difficulte": 2}]}
@@ -840,9 +808,9 @@ func test_plateau_temps_moyen_cumule_tous_les_essais_et_divise_par_les_plateaux_
 		_plateau("D", "passé", 50, 1),
 		_plateau("E", "reussi", 0, 1)
 	])])
-	# (10 + 20 + 100 + 50 + 0) s cumulés sur 3 plateaux réussis
-	assert_eq(service.plateau_le_temps_moyen_en_s(), 60.0)
-	assert_eq(service.plateau_temps_moyen_en_s(), 60.0)
+	# Le passage d'un plateau réinitialise son cumul ; seuls les plateaux réussis restent au dénominateur.
+	assert_eq(service.plateau_le_temps_moyen_en_s(), 10.0)
+	assert_eq(service.plateau_temps_moyen_en_s(), 10.0)
 
 func test_plateau_temps_moyen_ignore_les_niveaux_anterieurs_a_la_date_de_debut():
 	var date_debut = SauvegardeConfigurationService.lire_la_date_debut_campagne_timestamp()
@@ -1014,12 +982,12 @@ func _definir_niveau_gameplays() -> void:
 	])])
 
 func test_gameplay_appels_directs_sur_la_campagne_de_reference():
-	assert_eq(service.gameplay_nombre_de_plateau_reussis_abandonnes_passes("CLASSIQUE"), {"reussis": 3, "abandonnes": 0, "passes": 0})
-	assert_eq(service.gameplay_nombre_de_plateau_reussis_abandonnes_passes("QUI_PERD_GAGNE"), {"reussis": 2, "abandonnes": 1, "passes": 0})
-	assert_eq(service.gameplay_nombre_de_plateaux_joues("CLASSIQUE"), 3)
-	assert_eq(service.gameplay_nombre_essais_de_plateaux("CLASSIQUE"), 3)
-	assert_eq(service.gameplay_nombre_de_plateaux_joues("QUI_PERD_GAGNE"), 2)
-	assert_eq(service.gameplay_nombre_essais_de_plateaux("QUI_PERD_GAGNE"), 3)
+	assert_eq(service.gameplay_nombre_de_plateau_reussis_abandonnes_passes("CLASSIQUE"), {"reussis": 3, "reussis_abandonnes": 0, "passes": 0, "passes_abandonnes": 0})
+	assert_eq(service.gameplay_nombre_de_plateau_reussis_abandonnes_passes("QUI_PERD_GAGNE"), {"reussis": 2, "reussis_abandonnes": 1, "passes": 0, "passes_abandonnes": 0})
+	assert_eq(service.gameplay_nombre_de_plateaux_reussis("CLASSIQUE"), 3)
+	assert_eq(service.gameplay_nombre_essais_de_plateaux_reussis("CLASSIQUE"), 3)
+	assert_eq(service.gameplay_nombre_de_plateaux_reussis("QUI_PERD_GAGNE"), 2)
+	assert_eq(service.gameplay_nombre_essais_de_plateaux_reussis("QUI_PERD_GAGNE"), 3)
 	assert_almost_eq(service.gameplay_taux_de_reussite_des_plateaux("QUI_PERD_GAGNE"), 2.0 / 3.0, 0.0001)
 	assert_almost_eq(service.gameplay_le_temps_moyen_en_s("CLASSIQUE"), 34.0 / 3.0, 0.0001)
 	assert_eq(service.gameplay_le_plus_rapide_les_infos("CLASSIQUE"), {"temps_en_s": 9.0, "niveau": 1, "difficulte": 3})
@@ -1027,17 +995,17 @@ func test_gameplay_appels_directs_sur_la_campagne_de_reference():
 	assert_eq(service.gameplay_le_plus_galere_les_infos("QUI_PERD_GAGNE"), {"nom": "B", "essais": 2, "niveau": 1, "difficulte": 2})
 
 func test_gameplay_est_insensible_a_la_casse():
-	assert_eq(service.gameplay_nombre_de_plateaux_joues("classique"), 3)
-	assert_eq(service.gameplay_nombre_de_plateaux_joues("Classique"), 3)
-	assert_eq(service.gameplay_nombre_de_plateaux_joues("qui_perd_gagne"), 2)
+	assert_eq(service.gameplay_nombre_de_plateaux_reussis("classique"), 3)
+	assert_eq(service.gameplay_nombre_de_plateaux_reussis("Classique"), 3)
+	assert_eq(service.gameplay_nombre_de_plateaux_reussis("qui_perd_gagne"), 2)
 	assert_eq(service.gameplay_le_plus_rapide_les_infos("classique"), service.gameplay_le_plus_rapide_les_infos("CLASSIQUE"))
 	assert_eq(service.gameplay_le_plus_galere_les_infos("qui_perd_gagne"), service.gameplay_le_plus_galere_les_infos("QUI_PERD_GAGNE"))
 
 func test_gameplay_inconnu_ou_vide_retourne_zero():
 	for gameplay in ["INCONNU", ""]:
-		assert_eq(service.gameplay_nombre_de_plateau_reussis_abandonnes_passes(gameplay), {"reussis": 0, "abandonnes": 0, "passes": 0})
-		assert_eq(service.gameplay_nombre_de_plateaux_joues(gameplay), 0)
-		assert_eq(service.gameplay_nombre_essais_de_plateaux(gameplay), 0)
+		assert_eq(service.gameplay_nombre_de_plateau_reussis_abandonnes_passes(gameplay), {"reussis": 0, "reussis_abandonnes": 0, "passes": 0, "passes_abandonnes": 0})
+		assert_eq(service.gameplay_nombre_de_plateaux_reussis(gameplay), 0)
+		assert_eq(service.gameplay_nombre_essais_de_plateaux_reussis(gameplay), 0)
 		assert_eq(service.gameplay_taux_de_reussite_des_plateaux(gameplay), 0.0)
 		assert_eq(service.gameplay_le_temps_moyen_en_s(gameplay), 0.0)
 		assert_eq(service.gameplay_le_plus_rapide_les_infos(gameplay), {"temps_en_s": 0.0, "niveau": 0, "difficulte": 0})
@@ -1046,12 +1014,12 @@ func test_gameplay_inconnu_ou_vide_retourne_zero():
 
 func test_gameplay_statuts_mixtes_comptes_et_taux():
 	_definir_niveau_gameplays()
-	assert_eq(service.gameplay_nombre_de_plateau_reussis_abandonnes_passes("CLASSIQUE"), {"reussis": 2, "abandonnes": 1, "passes": 1})
-	assert_eq(service.classique_nombre_de_plateaux_joues(), 3)
-	assert_eq(service.classique_nombre_essais_de_plateaux(), 4)
-	assert_eq(service.classique_taux_de_reussite(), 0.5)
-	assert_eq(service.qui_perd_gagne_nombre_de_plateaux_joues(), 1)
-	assert_eq(service.qui_perd_gagne_nombre_essais_de_plateaux(), 1)
+	assert_eq(service.gameplay_nombre_de_plateau_reussis_abandonnes_passes("CLASSIQUE"), {"reussis": 2, "reussis_abandonnes": 1, "passes": 1, "passes_abandonnes": 0})
+	assert_eq(service.classique_nombre_de_plateaux_reussis(), 2)
+	assert_eq(service.classique_nombre_essais_de_plateaux_reussis(), 3)
+	assert_eq(service.classique_taux_de_reussite(), 2.0 / 3.0)
+	assert_eq(service.qui_perd_gagne_nombre_de_plateaux_reussis(), 1)
+	assert_eq(service.qui_perd_gagne_nombre_essais_de_plateaux_reussis(), 1)
 	assert_eq(service.qui_perd_gagne_taux_de_reussite(), 1.0)
 
 func test_gameplay_temps_moyen_cumule_tous_les_essais_sur_les_plateaux_reussis():
@@ -1092,7 +1060,7 @@ func test_gameplay_temps_moyen_ne_filtre_pas_les_plateaux_par_date_contrairement
 			_plateau("A", "reussi", 6, 2, "CLASSIQUE")
 		], true)
 	])
-	assert_eq(service.classique_nombre_de_plateaux_joues(), 1)
+	assert_eq(service.classique_nombre_de_plateaux_reussis(), 1)
 	assert_eq(service.classique_temps_moyen_en_s(), 3.5)
 
 func test_gameplay_ignore_les_plateaux_sans_gameplay():
@@ -1101,7 +1069,7 @@ func test_gameplay_ignore_les_plateaux_sans_gameplay():
 		_plateau("A", "reussi", 5, 1, "CLASSIQUE"),
 		{"nom": "B", "date_debut": DATE_VALIDE + 20, "duree": 7, "difficulte": 2, "statut": "reussi"}
 	])])
-	assert_eq(service.classique_nombre_de_plateaux_joues(), 1)
+	assert_eq(service.classique_nombre_de_plateaux_reussis(), 1)
 	assert_eq(service.classique_taux_de_reussite(), 1.0)
 	assert_eq(service.classique_temps_moyen_en_s(), 5.0)
 	assert_eq(service.classique_plus_rapide_infos().get("temps_en_s"), 5.0)
@@ -1122,15 +1090,15 @@ func test_plateaux_joues_et_essais_sont_distincts():
 		_plateau("C", "reussi", 6, 1),
 		_plateau("D", "en cours", 0, 1)
 	])])
-	assert_eq(service.nombre_de_plateau_reussis_abandonnes_passes(), {"reussis": 2, "abandonnes": 2, "passes": 1})
-	assert_eq(service.nombre_de_plateaux_joues(), 3)
-	assert_eq(service.plateau_nombre_de_plateaux_joues(), 3)
-	assert_eq(service.nombre_essais_de_plateaux(), 5)
-	assert_eq(service.plateau_nombre_essais_de_plateaux(), 5)
-	assert_eq(service.classique_nombre_de_plateaux_joues(), 3)
-	assert_eq(service.classique_nombre_essais_de_plateaux(), 5)
-	assert_eq(service.qui_perd_gagne_nombre_de_plateaux_joues(), 0)
-	assert_eq(service.qui_perd_gagne_nombre_essais_de_plateaux(), 0)
+	assert_eq(service.nombre_de_plateau_reussis_abandonnes_passes(), {"reussis": 2, "reussis_abandonnes": 2, "passes": 1, "passes_abandonnes": 0})
+	assert_eq(service.nombre_de_plateaux_reussis(), 2)
+	assert_eq(service.plateau_nombre_de_plateaux_reussis(), 2)
+	assert_eq(service.nombre_essais_de_plateaux_reussis(), 4)
+	assert_eq(service.plateau_nombre_essais_de_plateaux_reussis(), 4)
+	assert_eq(service.classique_nombre_de_plateaux_reussis(), 2)
+	assert_eq(service.classique_nombre_essais_de_plateaux_reussis(), 4)
+	assert_eq(service.qui_perd_gagne_nombre_de_plateaux_reussis(), 0)
+	assert_eq(service.qui_perd_gagne_nombre_essais_de_plateaux_reussis(), 0)
 
 func test_taux_de_reussite_porte_sur_les_essais_et_taux_de_realisation_sur_les_plateaux_joues():
 	_definir_niveaux([_niveau("niveau_1", [
@@ -1139,9 +1107,9 @@ func test_taux_de_reussite_porte_sur_les_essais_et_taux_de_realisation_sur_les_p
 		_plateau("B", "passé", 0, 1),
 		_plateau("C", "reussi", 6, 1)
 	])])
-	# 2 réussis sur 4 essais ; 2 réussis sur 3 plateaux joués (réussis + passés)
-	assert_almost_eq(service.taux_de_reussite_des_plateaux(), 2.0 / 4.0, 0.0001)
-	assert_almost_eq(service.plateau_taux_de_reussite(), 2.0 / 4.0, 0.0001)
+	# Les abandons résolus comptent comme essais ; les plateaux passés sont exclus du taux de réussite.
+	assert_almost_eq(service.taux_de_reussite_des_plateaux_reussis(), 2.0 / 3.0, 0.0001)
+	assert_almost_eq(service.plateau_taux_de_reussite_de_plateaux_reussis(), 2.0 / 3.0, 0.0001)
 	assert_almost_eq(service.taux_de_realisation_des_plateaux(), 2.0 / 3.0, 0.0001)
 	assert_almost_eq(service.plateau_taux_de_realisation(), 2.0 / 3.0, 0.0001)
 
@@ -1154,7 +1122,7 @@ func test_taux_de_realisation_sans_reussi_ni_passe_vaut_zero():
 func test_taux_de_realisation_vaut_zero_sans_reussi_avec_passe():
 	_definir_niveaux([_niveau("niveau_1", [_plateau("A", "passé", 0, 1)])])
 	assert_eq(service.taux_de_realisation_des_plateaux(), 0.0)
-	assert_eq(service.nombre_de_plateaux_joues(), 1)
+	assert_eq(service.nombre_de_plateaux_reussis(), 0)
 
 func test_gameplay_essais_et_plateaux_joues_distincts():
 	_definir_niveaux([_niveau("niveau_1", [
@@ -1163,11 +1131,11 @@ func test_gameplay_essais_et_plateaux_joues_distincts():
 		_plateau("B", "passé", 0, 1, "QUI_PERD_GAGNE"),
 		_plateau("C", "abandonné", 6, 1, "CLASSIQUE")
 	])])
-	assert_eq(service.qui_perd_gagne_nombre_de_plateaux_joues(), 2)
-	assert_eq(service.qui_perd_gagne_nombre_essais_de_plateaux(), 3)
-	assert_eq(service.classique_nombre_de_plateaux_joues(), 0)
-	assert_eq(service.classique_nombre_essais_de_plateaux(), 1)
-	assert_almost_eq(service.qui_perd_gagne_taux_de_reussite(), 1.0 / 3.0, 0.0001)
+	assert_eq(service.qui_perd_gagne_nombre_de_plateaux_reussis(), 1)
+	assert_eq(service.qui_perd_gagne_nombre_essais_de_plateaux_reussis(), 2)
+	assert_eq(service.classique_nombre_de_plateaux_reussis(), 0)
+	assert_eq(service.classique_nombre_essais_de_plateaux_reussis(), 0)
+	assert_almost_eq(service.qui_perd_gagne_taux_de_reussite(), 0.5, 0.0001)
 
 
 # ---------------------------------------------------------
@@ -1181,8 +1149,8 @@ func test_temps_moyen_cumule_les_essais_abandonnes_et_passes():
 		_plateau("B", "passé", 6, 1),
 		_plateau("C", "reussi", 4, 1)
 	])])
-	# (10 + 20 + 6 + 4) s sur 2 plateaux réussis
-	assert_eq(service.plateau_le_temps_moyen_en_s(), 20.0)
+	# Le passage remet le cumul à zéro ; seules les durées des plateaux réussis sont retenues.
+	assert_eq(service.plateau_le_temps_moyen_en_s(), 17.0)
 
 func test_temps_moyen_sans_plateau_reussi_vaut_zero():
 	_definir_niveaux([_niveau("niveau_1", [_plateau("A", "abandonné", 10, 1), _plateau("B", "passé", 3, 1)])])
@@ -1228,9 +1196,9 @@ func test_niveau_taux_reussite_ratio_min_ex_aequo_retient_le_plus_bas_niveau_et_
 		_niveau("niveau_5", [_plateau("E", "reussi", 1, 1), _plateau("F", "abandonné", 1, 1)], true)
 	])
 	var infos = service.niveau_taux_reussite_les_infos()
-	assert_eq(infos.get("taux_min"), 0.5)
+	assert_eq(infos.get("taux_min"), 1.0)
 	assert_eq(infos.get("taux_min_niveau"), 3)
-	assert_eq(infos.get("taux_max"), 0.5)
+	assert_eq(infos.get("taux_max"), 1.0)
 	assert_eq(infos.get("taux_max_niveau"), 7)
 
 func test_niveau_taux_reussite_ratio_compte_les_essais_abandonnes_et_passes():
@@ -1239,12 +1207,12 @@ func test_niveau_taux_reussite_ratio_compte_les_essais_abandonnes_et_passes():
 		_niveau("niveau_2", [_plateau("C", "reussi", 1, 1), _plateau("D", "passé", 0, 1)], true)
 	])
 	var infos = service.niveau_taux_reussite_les_infos()
-	assert_almost_eq(infos.get("taux_min"), 0.5, 0.0001)
-	assert_eq(infos.get("taux_min_lg"), 1)
-	assert_eq(infos.get("taux_min_niveau"), 2)
-	assert_almost_eq(infos.get("taux_max"), 2.0 / 3.0, 0.0001)
-	assert_eq(infos.get("taux_max_lg"), 2)
-	assert_eq(infos.get("taux_max_niveau"), 1)
+	assert_almost_eq(infos.get("taux_min"), 2.0 / 3.0, 0.0001)
+	assert_eq(infos.get("taux_min_lg"), 2)
+	assert_eq(infos.get("taux_min_niveau"), 1)
+	assert_almost_eq(infos.get("taux_max"), 1.0, 0.0001)
+	assert_eq(infos.get("taux_max_lg"), 1)
+	assert_eq(infos.get("taux_max_niveau"), 2)
 
 func test_niveau_taux_reussite_un_seul_niveau_est_min_et_max():
 	_definir_niveaux([_niveau("niveau_4", [_plateau("A", "reussi", 1, 1), _plateau("B", "abandonné", 1, 1)], true)])
@@ -1272,14 +1240,17 @@ func test_bonus_campagne_depend_du_ratio_de_reussite_et_des_plateaux_passes():
 		_plateau("D", "abandonné", 1, 1),
 		_plateau("E", "passé", 0, 1)
 	])
-	# réussite 3/5, réalisation 3/4
-	assert_almost_eq(service.campagne_taux_reussite(), 3.0 / 5.0, 0.0001)
+	# Les abandons non résolus ne font pas partie des tentatives de réussite.
+	assert_almost_eq(service.campagne_taux_reussite(), 1.0, 0.0001)
 	assert_almost_eq(service.plateau_taux_de_realisation(), 3.0 / 4.0, 0.0001)
-	var attendu = roundi(ScoreService.FIN_CAMPAGNE * (3.0 / 5.0) * (3.0 / 4.0))
+	var attendu_reussite = ScoreService.calculer_score_campagne_reussite(service.campagne_taux_reussite())
+	var attendu_completion = ScoreService.calculer_score_campagne_completion(service.plateau_taux_de_realisation())
+	var attendu = attendu_reussite + attendu_completion
 	var resultat = ScoreService.mettre_a_jour_score_campagne()
 	assert_eq(resultat.get("type"), "campagne")
 	assert_eq(resultat.get("points"), attendu)
-	assert_eq(service.detail_score_cumule().get("fin_campagne"), attendu)
+	assert_eq(service.detail_score_cumule().get("campagne_reussite"), attendu_reussite)
+	assert_eq(service.detail_score_cumule().get("campagne_completion"), attendu_completion)
 
 func test_bonus_campagne_complet_sans_plateau_passe_ne_depend_que_de_la_reussite():
 	_terminer_la_campagne_avec([
@@ -1287,7 +1258,8 @@ func test_bonus_campagne_complet_sans_plateau_passe_ne_depend_que_de_la_reussite
 		_plateau("A", "reussi", 1, 1),
 		_plateau("B", "reussi", 1, 1)
 	])
-	var attendu = roundi(ScoreService.FIN_CAMPAGNE * (2.0 / 3.0))
+	var attendu = ScoreService.calculer_score_campagne_reussite(2.0 / 3.0) \
+		+ ScoreService.calculer_score_campagne_completion(1.0)
 	assert_eq(ScoreService.mettre_a_jour_score_campagne().get("points"), attendu)
 
 func test_bonus_campagne_nul_si_tous_les_plateaux_sont_passes():

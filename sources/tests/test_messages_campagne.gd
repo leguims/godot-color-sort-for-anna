@@ -71,7 +71,7 @@ func _detail_niveau() -> Dictionary:
 
 func _detail_campagne() -> Dictionary:
 	var detail := _detail_niveau()
-	detail["campagne"] = {"points": 2000}
+	detail["campagne"] = {"reussite": 1500, "completion": 500, "points": 2000}
 	return detail
 
 func _scene_apres_changement() -> String:
@@ -229,7 +229,8 @@ func test_detail_score_campagne_ecrit_aussi_le_bonus_de_campagne() -> void:
 	assert_eq(panneau.get_node("ScorePoints/Points").text, "6.250")
 	assert_eq(_texte(panneau, "Niveau", 1), "Longueur: 3")
 	assert_eq(_texte(panneau, "NiveauParfait", 2), "500 points")
-	assert_eq(_texte(panneau, "Campagne", 1), "2.000 points")
+	assert_eq(_texte(panneau, "Campagne", 1), "Réussite: 1.500 points")
+	assert_eq(_texte(panneau, "Campagne", 2), "Complétion: 500 points")
 	assert_true(menu.get_node("Centrer").visible)
 
 func test_lire_score_plateau_score_additionne_toutes_les_composantes() -> void:
@@ -265,8 +266,11 @@ func test_lire_score_niveau_et_niveau_parfait_ont_des_valeurs_par_defaut() -> vo
 func test_lire_score_campagne_formate_les_points() -> void:
 	var menu := _messages()
 
-	assert_eq(menu.lire_score_campagne({}), "0")
-	assert_eq(menu.lire_score_campagne({"points": 1234567}), "1.234.567")
+	assert_eq(menu.lire_score_campagne({}), {"reussite": "0", "completion": "0"})
+	assert_eq(menu.lire_score_campagne({"reussite": 1234567, "completion": 765432}), {
+		"reussite": "1.234.567",
+		"completion": "765.432"
+	})
 
 func test_continuer_apres_victoire_de_campagne_ouvre_les_statistiques() -> void:
 	var menu := _messages()

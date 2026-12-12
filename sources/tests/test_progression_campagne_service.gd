@@ -128,7 +128,7 @@ func test_importer_campagne_complete_cree_un_joueur_sans_plateaux_a_jouer():
 		"campagne": "campagne_test",
 		"date_debut": 100.0,
 		"date_fin": 200.0,
-		"score": {"fin_campagne": 500},
+		"score": {"campagne_reussite": 500, "campagne_completion": 0},
 		"niveaux": [{"niveau": "niveau_1", "score": {"niveau": 10}, "plateaux": []}]
 	}
 

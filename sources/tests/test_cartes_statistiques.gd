@@ -8,8 +8,10 @@ const SCENE_CARTE_NIVEAU = preload(DOSSIER + "carte_niveau.tscn")
 const SCENE_CARTE_SCORE = preload(DOSSIER + "carte_score.tscn")
 
 const CHAMPS_PLATEAUX := {
-	"nb_plateaux": "Nombre/Valeur",
-	"nb_essais": "Essais/Valeur",
+	"nb_reussis": "Reussis/Valeur",
+	"nb_essais_reussis": "EssaisReussis/Valeur",
+	"nb_passes": "Passes/Valeur",
+	"nb_essais_passes": "EssaisPasses/Valeur",
 	"temps_moyen": "TempsMoyen/Valeur",
 	"taux_reussite": "Reussite/Valeur",
 	"plus_rapide_temps": "Tableau/PlusRapide/Temps",
@@ -72,13 +74,13 @@ func test_carte_plateau_et_carte_mode_remplacent_une_valeur_deja_ecrite() -> voi
 	for scene in [SCENE_CARTE_PLATEAU, SCENE_CARTE_MODE]:
 		var carte: Control = add_child_autofree(scene.instantiate())
 
-		carte.nb_essais("12")
-		carte.nb_essais("0")
-		carte.nb_plateaux("7")
-		carte.nb_plateaux("")
+		carte.nb_essais_reussis("12")
+		carte.nb_essais_reussis("0")
+		carte.nb_reussis("7")
+		carte.nb_reussis("")
 
-		assert_eq(carte.get_node("Essais/Valeur").text, "0")
-		assert_eq(carte.get_node("Nombre/Valeur").text, "")
+		assert_eq(carte.get_node("EssaisReussis/Valeur").text, "0")
+		assert_eq(carte.get_node("Reussis/Valeur").text, "")
 
 func test_carte_mode_a_le_titre_mode_par_defaut() -> void:
 	var carte: Control = add_child_autofree(SCENE_CARTE_MODE.instantiate())
@@ -104,10 +106,10 @@ func test_carte_plateau_et_carte_mode_ne_partagent_pas_leurs_valeurs() -> void:
 	var carte_plateau: Control = add_child_autofree(SCENE_CARTE_PLATEAU.instantiate())
 	var carte_mode: Control = add_child_autofree(SCENE_CARTE_MODE.instantiate())
 
-	carte_plateau.nb_essais("5")
+	carte_plateau.nb_essais_reussis("5")
 
-	assert_eq(carte_plateau.get_node("Essais/Valeur").text, "5")
-	assert_ne(carte_mode.get_node("Essais/Valeur").text, "5")
+	assert_eq(carte_plateau.get_node("EssaisReussis/Valeur").text, "5")
+	assert_ne(carte_mode.get_node("EssaisReussis/Valeur").text, "5")
 
 func test_carte_score_associe_une_medaille_distincte_a_chaque_grade() -> void:
 	var carte: Control = add_child_autofree(SCENE_CARTE_SCORE.instantiate())

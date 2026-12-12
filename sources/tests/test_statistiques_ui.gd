@@ -249,8 +249,10 @@ func test_carte_niveau_ecrit_chaque_indicateur() -> void:
 	assert_eq(carte.get_node("Tableau/ReussiteMaximum/Difficulte").text, "2")
 
 func _verifier_carte_de_plateaux(carte: Control) -> void:
-	carte.nb_plateaux("6")
-	carte.nb_essais("8")
+	carte.nb_reussis("6")
+	carte.nb_essais_reussis("8")
+	carte.nb_passes("1")
+	carte.nb_essais_passes("2")
 	carte.temps_moyen("11s")
 	carte.taux_reussite("83%")
 	carte.plus_rapide_temps("8.0s")
@@ -260,8 +262,10 @@ func _verifier_carte_de_plateaux(carte: Control) -> void:
 	carte.plus_galere_essais("3")
 	carte.plus_galere_niveau("5")
 
-	assert_eq(carte.get_node("Nombre/Valeur").text, "6")
-	assert_eq(carte.get_node("Essais/Valeur").text, "8")
+	assert_eq(carte.get_node("Reussis/Valeur").text, "6")
+	assert_eq(carte.get_node("EssaisReussis/Valeur").text, "8")
+	assert_eq(carte.get_node("Passes/Valeur").text, "1")
+	assert_eq(carte.get_node("EssaisPasses/Valeur").text, "2")
 	assert_eq(carte.get_node("TempsMoyen/Valeur").text, "11s")
 	assert_eq(carte.get_node("Reussite/Valeur").text, "83%")
 	assert_eq(carte.get_node("Tableau/PlusRapide/Temps").text, "8.0s")
@@ -516,8 +520,8 @@ func test_l_ecran_affiche_les_statistiques_de_tous_les_plateaux() -> void:
 	var ecran := _ecran()
 
 	# 5 plateaux joués (réussis) pour 6 essais (dont 1 abandonné) ; temps cumulé de tous les essais / plateaux réussis
-	assert_eq(_valeur(ecran, "Plateau/Nombre/Valeur"), "5")
-	assert_eq(_valeur(ecran, "Plateau/Essais/Valeur"), "6")
+	assert_eq(_valeur(ecran, "Plateau/Reussis/Valeur"), "5")
+	assert_eq(_valeur(ecran, "Plateau/EssaisReussis/Valeur"), "6")
 	assert_eq(_valeur(ecran, "Plateau/TempsMoyen/Valeur"), "14s")
 	assert_eq(_valeur(ecran, "Plateau/Reussite/Valeur"), "83%")
 	assert_eq(_valeur(ecran, "Plateau/Tableau/PlusRapide/Temps"), "8.0s")
@@ -530,8 +534,8 @@ func test_l_ecran_affiche_les_statistiques_de_tous_les_plateaux() -> void:
 func test_l_ecran_affiche_les_statistiques_du_gameplay_classique() -> void:
 	var ecran := _ecran()
 
-	assert_eq(_valeur(ecran, "Classique/Nombre/Valeur"), "3")
-	assert_eq(_valeur(ecran, "Classique/Essais/Valeur"), "3")
+	assert_eq(_valeur(ecran, "Classique/Reussis/Valeur"), "3")
+	assert_eq(_valeur(ecran, "Classique/EssaisReussis/Valeur"), "3")
 	assert_eq(_valeur(ecran, "Classique/TempsMoyen/Valeur"), "11s")
 	assert_eq(_valeur(ecran, "Classique/Reussite/Valeur"), "100%")
 	assert_eq(_valeur(ecran, "Classique/Tableau/PlusRapide/Temps"), "9.0s")
@@ -544,8 +548,8 @@ func test_l_ecran_affiche_les_statistiques_du_gameplay_classique() -> void:
 func test_l_ecran_affiche_les_statistiques_du_gameplay_qui_perd_gagne() -> void:
 	var ecran := _ecran()
 
-	assert_eq(_valeur(ecran, "QuiPerdGagne/Nombre/Valeur"), "2")
-	assert_eq(_valeur(ecran, "QuiPerdGagne/Essais/Valeur"), "3")
+	assert_eq(_valeur(ecran, "QuiPerdGagne/Reussis/Valeur"), "2")
+	assert_eq(_valeur(ecran, "QuiPerdGagne/EssaisReussis/Valeur"), "3")
 	assert_eq(_valeur(ecran, "QuiPerdGagne/TempsMoyen/Valeur"), "17s")
 	assert_eq(_valeur(ecran, "QuiPerdGagne/Reussite/Valeur"), "67%")
 	assert_eq(_valeur(ecran, "QuiPerdGagne/Tableau/PlusRapide/Temps"), "8.0s")
@@ -563,14 +567,14 @@ func test_l_ecran_s_affiche_sans_enregistrement_de_campagne() -> void:
 	var ecran := _ecran()
 
 	assert_eq(_valeur(ecran, "Niveau/EnCours/Valeur"), "0")
-	assert_eq(_valeur(ecran, "Plateau/Nombre/Valeur"), "0")
-	assert_eq(_valeur(ecran, "Plateau/Essais/Valeur"), "0")
+	assert_eq(_valeur(ecran, "Plateau/Reussis/Valeur"), "0")
+	assert_eq(_valeur(ecran, "Plateau/EssaisReussis/Valeur"), "0")
 	assert_eq(_valeur(ecran, "Plateau/Reussite/Valeur"), "0%")
 	assert_eq(_valeur(ecran, "Campagne/SerieMax/Valeur"), "0")
-	assert_eq(_valeur(ecran, "Classique/Nombre/Valeur"), "0")
-	assert_eq(_valeur(ecran, "Classique/Essais/Valeur"), "0")
-	assert_eq(_valeur(ecran, "QuiPerdGagne/Nombre/Valeur"), "0")
-	assert_eq(_valeur(ecran, "QuiPerdGagne/Essais/Valeur"), "0")
+	assert_eq(_valeur(ecran, "Classique/Reussis/Valeur"), "0")
+	assert_eq(_valeur(ecran, "Classique/EssaisReussis/Valeur"), "0")
+	assert_eq(_valeur(ecran, "QuiPerdGagne/Reussis/Valeur"), "0")
+	assert_eq(_valeur(ecran, "QuiPerdGagne/EssaisReussis/Valeur"), "0")
 
 func test_retour_ramene_au_menu_de_campagne_tant_que_la_campagne_n_est_pas_terminee() -> void:
 	var ecran := _ecran()
