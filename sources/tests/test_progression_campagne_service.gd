@@ -136,8 +136,38 @@ func test_importer_campagne_complete_cree_un_joueur_sans_plateaux_a_jouer():
 	assert_true(SauvegardeListeJoueursService.le_joueur_existe("Gamma"))
 	assert_true(SauvegardeBddJoueursService.campagne_la_campagne_est_terminee())
 	var campagne_importee: Dictionary = SauvegardeBddJoueursService.enregistrement_campagne_lire_derniere_campagne()
-	assert_eq(campagne_importee, campagne)
-	assert_eq(SauvegardeTableauDesScoresService.lire_score_joueur("Gamma"), 510)
+	assert_eq(campagne_importee["score"], {"campagne_reussite": 0, "campagne_completion": 0})
+	assert_eq(SauvegardeTableauDesScoresService.lire_score_joueur("Gamma"), 10)
+
+func test_import_recalcule_et_enregistre_les_scores_pour_nouveau_joueur_et_joueur_existant():
+	var campagne := {
+		"campagne": "ancienne", "date_debut": 100, "date_fin": 200, "score": {"fin_campagne": 1},
+		"niveaux": [{
+			"niveau": "niveau_1", "date_fin": 100, "score": {"niveau": 1, "niveau_parfait": 1},
+			"plateaux": [
+				{"nom": "P", "date_debut": 101, "gameplay": "CLASSIQUE", "difficulte": 10, "duree": 5, "statut": "abandonné", "score": {}},
+				{"nom": "P", "date_debut": 102, "gameplay": "CLASSIQUE", "difficulte": 10, "duree": 10, "statut": "reussi", "score": {"duree": 1, "ratio_reussite": 1}}
+			]
+		}]
+	}
+	var originale := campagne.duplicate(true)
+	var score_ratio: int = ScoreService.calculer_score_ratio_reussite(10, 50)
+	var score_total := 1000 + score_ratio + 500 + 2000 + 100000 + 500000
+
+	assert_true(service.importer_campagne_nouveau_joueur_externe("Gamma", campagne))
+	assert_true(service.importer_campagne_joueur_externe("Beta", campagne))
+	assert_eq(campagne, originale)
+	for nom_joueur in ["Gamma", "Beta"]:
+		var chemin: String = SauvegardeListeJoueursService.retourner_le_fichier_de_sauvegarde(nom_joueur)
+		var sauvegarde: Dictionary = FichiersJsonService.read_json_file(chemin)
+		var importee: Dictionary = sauvegarde["enregistrement_campagne"][0]
+		assert_eq(importee["niveaux"][0]["plateaux"][1]["score"], {"duree": 1000.0, "ratio_reussite": float(score_ratio)})
+		assert_eq(importee["niveaux"][0]["score"], {"niveau": 500.0, "niveau_parfait": 2000.0})
+		assert_eq(importee["score"], {"campagne_reussite": 100000.0, "campagne_completion": 500000.0})
+		assert_eq(SauvegardeTableauDesScoresService.lire_score_joueur(nom_joueur), score_total)
+	assert_eq(SauvegardeTableauDesScoresService.lire_score_joueur("Alpha"), 0)
+	assert_false(service.importer_campagne_joueur_externe("Beta", campagne))
+	assert_eq(SauvegardeTableauDesScoresService.lire_score_joueur("Beta"), score_total)
 
 func test_initialiser_le_nouveau_joueur_pour_la_campagne_cree_le_compte():
 	assert_true(service.initialiser_le_nouveau_joueur_pour_la_campagne("Gamma"))

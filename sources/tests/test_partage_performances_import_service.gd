@@ -107,6 +107,25 @@ func test_accepter_import_conserve_la_disquette_deja_en_tete() -> void:
 	assert_eq(sauvegarde.get("nom"), nom_joueur)
 	assert_eq(sauvegarde.get("enregistrement_campagne", []).size(), 1)
 
+func test_import_marque_la_campagne_recalculee_comme_partagee() -> void:
+	var campagne := {
+		"campagne": "ancienne", "date_fin": 200, "score": {"fin_campagne": 1},
+		"niveaux": [{"niveau": "niveau_1", "date_fin": 100, "score": {"niveau": 1}, "plateaux": [
+			{"nom": "P", "gameplay": "CLASSIQUE", "difficulte": 10, "duree": 10, "statut": "reussi", "score": {"duree": 1, "ratio_reussite": 1}}
+		]}]
+	}
+	service._import_en_attente = {"joueur": "Joueuse", "campagne": campagne}
+	SauvegardeListeJoueursService.liste_des_joueurs = []
+	SauvegardeTableauDesScoresService.liste_des_scores = []
+
+	service.accepter_import()
+
+	var api: Node = service.get("_api")
+	var donnees: Dictionary = api.lire_donnees_derniere_campagne()
+	assert_ne(donnees["campagne"]["niveaux"][0]["plateaux"][0]["score"]["duree"], 1)
+	assert_true(api.campagne_a_deja_ete_partagee(donnees))
+	assert_false(api.campagne_a_deja_ete_partagee({"campagne": campagne}))
+
 func test_accepter_import_ajoute_la_disquette_absente_en_tete() -> void:
 	var nom_original := "Joueuse " + String.chr(0x1F4BE)
 	var nom_joueur := String.chr(0x1F4BE) + " " + nom_original

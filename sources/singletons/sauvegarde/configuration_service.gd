@@ -185,46 +185,7 @@ func reset_score_V1_0_6() -> void:
 		var score_total := 0
 		scores_joueurs[nom_joueur] = 0
 		for campagne in SauvegardeBddJoueursService.enregistrement_campagne_lire_campagnes():
-			for niveau in SauvegardeBddJoueursService.enregistrement_campagne_lire_niveaux(campagne):
-				var nombre_tentatives = 0
-				var nombre_reussites = 0
-				for plateau in SauvegardeBddJoueursService.enregistrement_campagne_lire_plateaux(niveau):
-					var statut = SauvegardeBddJoueursService.enregistrement_campagne_lire_statut_plateau(plateau)
-					nombre_tentatives += 1
-					if statut == "reussi":
-						nombre_reussites += 1
-						var difficulte = SauvegardeBddJoueursService.enregistrement_campagne_lire_difficulte_plateau_particulier(plateau)
-						var ratio = roundi(100. * nombre_reussites / nombre_tentatives)
-						var score_ratio = ScoreService.calculer_score_ratio_reussite(difficulte, ratio)
-						SauvegardeBddJoueursService.enregistrement_campagne_modifier_score_ratio_reussite_plateau_particulier(plateau, score_ratio)
-						var temps_reference = ScoreService.calculer_temps_reference_duree(difficulte, plateau.get("gameplay"))
-						var duree_recommencee = SauvegardeBddJoueursService.enregistrement_campagne_lire_duree_plateau_recommence_pour_plateau(
-							niveau, SauvegardeBddJoueursService.enregistrement_campagne_lire_nom_plateau_particulier(plateau)
-						)
-						var points = ScoreService.calculer_score_duree(
-							difficulte, temps_reference, duree_recommencee + plateau.get("duree")
-						)
-						SauvegardeBddJoueursService.enregistrement_campagne_modifier_score_duree_plateau_particulier(plateau, points)
-				if niveau.get("date_fin") and niveau.get("score", {}).has("niveau"):
-					var score_niveau = ScoreService.calculer_score_niveau(niveau)
-					SauvegardeBddJoueursService.enregistrement_campagne_modifier_score_niveau_particulier(niveau, score_niveau)
-					if niveau.get("score", {}).has("niveau_parfait"):
-						var score_niveau_parfait = ScoreService.calculer_score_niveau_parfait(score_niveau)
-						SauvegardeBddJoueursService.enregistrement_campagne_modifier_score_niveau_parfait_particulier(niveau, score_niveau_parfait)
-			# Score de campagne
-			if campagne.get("date_fin") and campagne.get("score", {}):
-				if campagne.get("score", {}):
-					# Effacer la clé obsolete "fin_campagne" => "campagne_reussite" + "campagne_completion"
-					campagne["score"].erase("fin_campagne")
-
-				var ratio_reussite = StatsService.campagne_taux_reussite_campagne_particuliere(campagne)
-				var score_fin_campagne_reussite = ScoreService.calculer_score_campagne_reussite(ratio_reussite)
-				SauvegardeBddJoueursService.enregistrement_campagne_modifier_score_campagne_reussite_particulier(campagne, score_fin_campagne_reussite)
-
-				var ratio_plateaux_realises = StatsService.plateau_taux_de_realisation_campagne_particuliere(campagne)
-				var score_fin_campagne_completion = ScoreService.calculer_score_campagne_completion(ratio_plateaux_realises)
-				SauvegardeBddJoueursService.enregistrement_campagne_modifier_score_campagne_completion_particulier(campagne, score_fin_campagne_completion)
-
+			ScoreService.recalculer_scores_campagne(campagne)
 			score_total = SauvegardeBddJoueursService.enregistrement_campagne_lire_score_total_campagne(campagne)
 
 			if nom_joueur.to_lower() == ScoreService.lire_nom_anna_triche().to_lower():
