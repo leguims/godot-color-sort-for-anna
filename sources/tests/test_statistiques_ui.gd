@@ -174,6 +174,18 @@ func test_defilement_tactile_reactif() -> void:
 
 	assert_eq(ecran.get_node("Scroll").scroll_deadzone, 5)
 
+func test_boutons_sans_infobulle_de_preview() -> void:
+	var ecran := _ecran()
+	var retour: Button = ecran.get_node("Scroll/Content/BoutonRetour/Bouton")
+	var partage: Button = ecran.get_node("Scroll/Content/BoutonPartager/Bouton")
+	var echap := InputEventKey.new()
+	echap.keycode = KEY_ESCAPE
+
+	assert_eq(retour.get_tooltip(), "")
+	assert_eq(partage.get_tooltip(), "")
+	assert_true(retour.shortcut.matches_event(echap))
+	assert_null(partage.shortcut)
+
 # ------------------------------------------------------------------
 # Cartes
 
