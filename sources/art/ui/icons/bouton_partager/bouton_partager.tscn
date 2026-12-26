@@ -10,12 +10,6 @@ corner_radius_top_right = 30
 corner_radius_bottom_right = 30
 corner_radius_bottom_left = 30
 
-[sub_resource type="InputEventKey" id="InputEventKey_pa4px"]
-keycode = 4194305
-
-[sub_resource type="Shortcut" id="Shortcut_guquf"]
-events = [SubResource("InputEventKey_pa4px")]
-
 [node name="BoutonPartager" type="Control" unique_id=316379464]
 layout_mode = 3
 anchors_preset = 0
@@ -39,9 +33,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-tooltip_text = "Fermer la preview"
 focus_mode = 0
-shortcut = SubResource("Shortcut_guquf")
 icon = ExtResource("2_5jaep")
 flat = true
 icon_alignment = 1
