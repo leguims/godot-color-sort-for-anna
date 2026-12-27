@@ -336,6 +336,17 @@ func test_l_ecran_affiche_les_pourcentages_du_score_arrondis() -> void:
 	assert_eq(_valeur(ecran, "Score/Parfait/Valeur"), ecran.str_arrondir_pourcentage(StatsService.score_pourcentage_niveau_parfait()))
 	assert_eq(_valeur(ecran, "Score/Campagne/Valeur"), ecran.str_arrondir_pourcentage(StatsService.score_pourcentage_fin_campagne()))
 
+func test_l_ecran_transmet_les_scores_absolus_a_la_carte() -> void:
+	var donnees := _donnees_joueur()
+	donnees["enregistrement_campagne"][0]["score"]["campagne_reussite"] = 400
+	donnees["enregistrement_campagne"][0]["score"]["campagne_completion"] = 200
+	_activer_joueur(donnees)
+	var ecran := _ecran()
+	var carte: Control = ecran.get_node("Scroll/Content/Score")
+	assert_eq(carte._scores_absolus, {
+		"Rapidite": 135, "Reussite": 430, "Niveau": 120, "Parfait": 50, "Campagne": 600,
+	})
+
 func test_l_ecran_affiche_les_statistiques_de_campagne() -> void:
 	var ecran := _ecran()
 

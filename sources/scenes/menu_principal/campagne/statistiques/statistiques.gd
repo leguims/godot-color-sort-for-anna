@@ -164,6 +164,7 @@ func score():
 	valeur = StatsService.score_pourcentage_fin_campagne()
 	valeur = str_arrondir_pourcentage(valeur)
 	ui_score.campagne(valeur)
+	ui_score.scores_absolus(StatsService.detail_score_cumule())
 
 func campagne():
 	# Identifier le joueur

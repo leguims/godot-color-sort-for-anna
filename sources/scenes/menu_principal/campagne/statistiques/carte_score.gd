@@ -1,5 +1,72 @@
 extends Control
 
+var _scores_absolus := {}
+var _doigt_actif := -1
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_MOUSE_EXIT and _doigt_actif == -1 and is_node_ready():
+		$Infobulle.hide()
+
+func _on_visibility_changed() -> void:
+	if not is_visible_in_tree() and is_node_ready():
+		$Infobulle.hide()
+		_doigt_actif = -1
+
+## Met à jour les valeurs affichées dans les infobulles de répartition.
+func scores_absolus(detail: Dictionary) -> void:
+	_scores_absolus = {
+		"Rapidite": detail.get("rapidite", 0),
+		"Reussite": detail.get("reussite", 0),
+		"Niveau": detail.get("niveau", 0),
+		"Parfait": detail.get("niveau_parfait", 0),
+		"Campagne": detail.get("campagne_reussite", 0) + detail.get("campagne_completion", 0),
+	}
+
+func _input(event: InputEvent) -> void:
+	if not is_visible_in_tree():
+		$Infobulle.hide()
+		_doigt_actif = -1
+		return
+	if event is InputEventScreenTouch:
+		if event.pressed and _doigt_actif == -1:
+			if _item_a_la_position(event.position) != null:
+				_doigt_actif = event.index
+				_afficher_infobulle(event.position)
+		elif not event.pressed and event.index == _doigt_actif:
+			_doigt_actif = -1
+			$Infobulle.hide()
+	elif event is InputEventScreenDrag and event.index == _doigt_actif:
+		_afficher_infobulle(event.position)
+	elif event is InputEventMouseMotion and _doigt_actif == -1:
+		_afficher_infobulle(event.position)
+
+func _item_a_la_position(position_ecran: Vector2) -> Control:
+	var parent := get_parent()
+	while parent != null:
+		if parent is Control and parent.clip_contents:
+			var position_locale: Vector2 = parent.get_global_transform_with_canvas().affine_inverse() * position_ecran
+			if not Rect2(Vector2.ZERO, parent.size).has_point(position_locale):
+				return null
+		parent = parent.get_parent()
+	for item in [$Rapidite, $Reussite, $Niveau, $Parfait, $Campagne]:
+		var position_locale: Vector2 = item.get_global_transform_with_canvas().affine_inverse() * position_ecran
+		if Rect2(Vector2.ZERO, item.size).has_point(position_locale):
+			return item
+	return null
+
+func _afficher_infobulle(position_ecran: Vector2) -> void:
+	var item := _item_a_la_position(position_ecran)
+	if item == null:
+		$Infobulle.hide()
+		return
+	$Infobulle/Valeur.text = str(_scores_absolus.get(item.name, 0))
+	$Infobulle.reset_size()
+	$Infobulle.position = Vector2(
+		clampf(item.position.x + (item.size.x - $Infobulle.size.x) / 2.0, 0.0, maxf(0.0, size.x - $Infobulle.size.x)),
+		item.position.y - $Infobulle.size.y - 16.0
+	)
+	$Infobulle.show()
+
 func medaille(nom : String) -> void:
 	_couleur_fond(Color('fcebda'))
 	_couleur_lisere(Color('efc49f'))
