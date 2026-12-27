@@ -122,3 +122,103 @@ func test_carte_score_associe_une_medaille_distincte_a_chaque_grade() -> void:
 		textures[texture.resource_path] = grade
 
 	assert_eq(textures.size(), 4)
+
+func _position_item(carte: Control, nom: String) -> Vector2:
+	var item: Control = carte.get_node(nom)
+	return item.get_global_transform_with_canvas() * (item.size / 2.0)
+
+func test_carte_score_affiche_les_scores_absolus_au_survol() -> void:
+	var carte: Control = add_child_autofree(SCENE_CARTE_SCORE.instantiate())
+	carte.scores_absolus({
+		"rapidite": 135, "reussite": 430, "niveau": 120, "niveau_parfait": 50,
+		"campagne_reussite": 400, "campagne_completion": 200,
+	})
+	var mouvement := InputEventMouseMotion.new()
+	var valeurs := {"Rapidite": "135", "Reussite": "430", "Niveau": "120", "Parfait": "50", "Campagne": "600"}
+	for nom in valeurs:
+		mouvement.position = _position_item(carte, nom)
+		carte._input(mouvement)
+		var infobulle: Control = carte.get_node("Infobulle")
+		var item: Control = carte.get_node(nom)
+		assert_true(infobulle.visible, nom)
+		assert_eq(carte.get_node("Infobulle/Valeur").text, valeurs[nom], nom)
+		assert_lt(infobulle.position.y + infobulle.size.y, item.position.y, nom)
+
+	mouvement.position = carte.get_global_transform_with_canvas() * Vector2.ZERO
+	carte._input(mouvement)
+	assert_false(carte.get_node("Infobulle").visible)
+
+func test_carte_score_suit_le_doigt_et_masque_l_infobulle_au_relachement() -> void:
+	var carte: Control = add_child_autofree(SCENE_CARTE_SCORE.instantiate())
+	carte.scores_absolus({"rapidite": 42, "reussite": 17})
+	var toucher := InputEventScreenTouch.new()
+	toucher.index = 3
+	toucher.pressed = true
+	toucher.position = _position_item(carte, "Rapidite")
+	carte._input(toucher)
+	assert_eq(carte.get_node("Infobulle/Valeur").text, "42")
+	assert_true(carte.get_node("Infobulle").visible)
+
+	var glisser := InputEventScreenDrag.new()
+	glisser.index = 3
+	glisser.position = _position_item(carte, "Reussite")
+	carte._input(glisser)
+	assert_eq(carte.get_node("Infobulle/Valeur").text, "17")
+	glisser.position = carte.get_global_transform_with_canvas() * Vector2.ZERO
+	carte._input(glisser)
+	assert_false(carte.get_node("Infobulle").visible)
+	glisser.position = _position_item(carte, "Rapidite")
+	carte._input(glisser)
+	assert_true(carte.get_node("Infobulle").visible)
+	toucher.pressed = false
+	carte._input(toucher)
+	assert_false(carte.get_node("Infobulle").visible)
+
+func test_carte_score_ignore_un_doigt_commence_hors_des_items() -> void:
+	var carte: Control = add_child_autofree(SCENE_CARTE_SCORE.instantiate())
+	var toucher := InputEventScreenTouch.new()
+	toucher.pressed = true
+	toucher.position = carte.get_global_transform_with_canvas() * Vector2.ZERO
+	carte._input(toucher)
+	var glisser := InputEventScreenDrag.new()
+	glisser.position = _position_item(carte, "Rapidite")
+	carte._input(glisser)
+	assert_false(carte.get_node("Infobulle").visible)
+
+func test_carte_score_recoit_les_evenements_du_viewport() -> void:
+	var carte: Control = add_child_autofree(SCENE_CARTE_SCORE.instantiate())
+	carte.scores_absolus({"rapidite": 42})
+	var toucher := InputEventScreenTouch.new()
+	toucher.index = 2
+	toucher.pressed = true
+	toucher.position = _position_item(carte, "Rapidite")
+	get_viewport().push_input(toucher, true)
+	await get_tree().process_frame
+	assert_true(carte.get_node("Infobulle").visible)
+	assert_eq(carte.get_node("Infobulle/Valeur").text, "42")
+	toucher.pressed = false
+	get_viewport().push_input(toucher, true)
+	await get_tree().process_frame
+	assert_false(carte.get_node("Infobulle").visible)
+
+func test_carte_score_masque_l_infobulle_quand_elle_est_cachee() -> void:
+	var carte: Control = add_child_autofree(SCENE_CARTE_SCORE.instantiate())
+	var mouvement := InputEventMouseMotion.new()
+	mouvement.position = _position_item(carte, "Rapidite")
+	carte._input(mouvement)
+	assert_true(carte.get_node("Infobulle").visible)
+	carte.hide()
+	carte.show()
+	assert_false(carte.get_node("Infobulle").visible)
+
+func test_carte_score_ignore_les_items_hors_d_un_parent_qui_decoupe() -> void:
+	var conteneur := Control.new()
+	conteneur.clip_contents = true
+	conteneur.size = Vector2(100, 100)
+	add_child_autofree(conteneur)
+	var carte: Control = SCENE_CARTE_SCORE.instantiate()
+	conteneur.add_child(carte)
+	var mouvement := InputEventMouseMotion.new()
+	mouvement.position = _position_item(carte, "Rapidite")
+	carte._input(mouvement)
+	assert_false(carte.get_node("Infobulle").visible)
