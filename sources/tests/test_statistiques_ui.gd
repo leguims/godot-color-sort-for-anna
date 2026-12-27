@@ -235,6 +235,48 @@ func test_carte_score_conserve_la_medaille_pour_un_grade_inconnu() -> void:
 
 	assert_eq(carte.get_node("GradeIdentite/Medaille").texture, texture_or)
 
+func test_carte_score_affiche_un_tips_absolu_au_survol_et_le_cache_a_la_sortie() -> void:
+	var carte: Control = add_child_autofree(SCENE_CARTE_SCORE.instantiate())
+	var item_rapidite: Control = carte.get_node("Rapidite")
+	var tips: Panel = carte.get_node("Tips")
+	carte.scores_absolus("123", "456", "789", "12", "345")
+
+	item_rapidite.emit_signal("mouse_entered")
+
+	assert_true(tips.visible)
+	assert_eq(carte.get_node("Tips/Valeur").text, "123")
+	assert_lt(tips.position.y, item_rapidite.position.y)
+
+	item_rapidite.emit_signal("mouse_exited")
+
+	assert_false(tips.visible)
+
+func test_carte_score_gere_le_tips_au_toucher() -> void:
+	var carte: Control = add_child_autofree(SCENE_CARTE_SCORE.instantiate())
+	var evenement_toucher := InputEventScreenTouch.new()
+	var tips: Panel = carte.get_node("Tips")
+	carte.scores_absolus("123", "456", "789", "12", "345")
+
+	evenement_toucher.pressed = true
+	carte._on_item_score_gui_input(evenement_toucher, "Niveau")
+	assert_true(tips.visible)
+	assert_eq(carte.get_node("Tips/Valeur").text, "789")
+
+	evenement_toucher.pressed = false
+	carte._on_item_score_gui_input(evenement_toucher, "Niveau")
+	assert_false(tips.visible)
+
+func test_ecran_statistiques_alimente_les_tips_avec_les_scores_absolus() -> void:
+	var ecran := _ecran()
+	var carte_score: Control = ecran.get_node("Scroll/Content/Score")
+	var detail_score: Dictionary = StatsService.detail_score_cumule()
+	var score_campagne: int = detail_score.get("campagne_reussite", 0) + detail_score.get("campagne_completion", 0)
+	var campagne: Control = carte_score.get_node("Campagne")
+
+	campagne.emit_signal("mouse_entered")
+
+	assert_eq(carte_score.get_node("Tips/Valeur").text, ecran.str_score_absolu(score_campagne))
+
 func test_carte_campagne_ecrit_chaque_indicateur() -> void:
 	var carte: Control = add_child_autofree(SCENE_CARTE_CAMPAGNE.instantiate())
 

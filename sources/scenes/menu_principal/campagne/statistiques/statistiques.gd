@@ -165,6 +165,16 @@ func score():
 	valeur = str_arrondir_pourcentage(valeur)
 	ui_score.campagne(valeur)
 
+	var detail_score: Dictionary = StatsService.detail_score_cumule()
+	var score_campagne: int = detail_score.get("campagne_reussite", 0) + detail_score.get("campagne_completion", 0)
+	ui_score.scores_absolus(
+		str_score_absolu(detail_score.get("rapidite", 0)),
+		str_score_absolu(detail_score.get("reussite", 0)),
+		str_score_absolu(detail_score.get("niveau", 0)),
+		str_score_absolu(detail_score.get("niveau_parfait", 0)),
+		str_score_absolu(score_campagne)
+	)
+
 func campagne():
 	# Identifier le joueur
 	# Consulter la BDD pour obtenir les indicateurs à afficher
@@ -418,3 +428,6 @@ func str_arrondir_temps_en_s(temps: float) -> String:
 		var heure = floori(temps/3600.)
 		var mins = floori((temps - heure * 3600.) / 60.)
 		return str(heure) + 'h ' + str(mins) + 'min'
+
+func str_score_absolu(score: int) -> String:
+	return SauvegardeTableauDesScoresService.nombre_avec_separateur_de_milliers(score, '.').replace('.', ' ')
