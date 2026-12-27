@@ -114,6 +114,7 @@ func accepter_import() -> void:
 	if not _api.call("marquer_campagne_comme_partagee", donnees_importees):
 		LogService.log_erreur("Impossible de marquer la campagne importée comme déjà partagée.")
 	_liberer_import()
+	StatsService.definir_source_retour_statistiques(StatsService.SOURCE_RETOUR_MENU_PRINCIPAL)
 	var erreur_changement := get_tree().change_scene_to_file(STATISTIQUES_PATH)
 	if erreur_changement != OK:
 		LogService.log_erreur("Erreur sur import de fichier JSON, impossible d'afficher les statistiques.")

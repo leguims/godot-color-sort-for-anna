@@ -165,6 +165,7 @@ func _on_joueurs_campagne_pressed(nom_joueur: String) -> void:
 	else:
 		AudioService.son_menu_click()
 		VibrationService.vibration_click()
+		StatsService.definir_source_retour_statistiques(StatsService.SOURCE_RETOUR_MENU_PRINCIPAL)
 		get_tree().change_scene_to_file("res://scenes/menu_principal/campagne/statistiques/statistiques.tscn")
 
 func _on_effacer_joueur_campagne_pressed(nom_joueur: String) -> void:

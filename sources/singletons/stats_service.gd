@@ -1,10 +1,30 @@
 extends Node
 
+const SOURCE_RETOUR_MENU_PRINCIPAL := "menu_principal"
+const SOURCE_RETOUR_ECRAN_DE_JEU := "ecran_de_jeu"
+const SOURCE_RETOUR_TOP_SCORE := "top_score"
+
+var _source_retour_statistiques := ""
+
 #func _ready() -> void:
 	## Utile pour les tests de la page.
 	##ProgressionCampagneService.choisir_le_joueur_pour_la_campagne("Alain Konu")
 	#ProgressionCampagneService.choisir_le_joueur_pour_la_campagne("toto")
 	##ProgressionCampagneService.choisir_le_joueur_pour_la_campagne("Anna")
+
+func definir_source_retour_statistiques(source: String) -> void:
+	if source == SOURCE_RETOUR_MENU_PRINCIPAL \
+		or source == SOURCE_RETOUR_ECRAN_DE_JEU \
+		or source == SOURCE_RETOUR_TOP_SCORE:
+		_source_retour_statistiques = source
+	else:
+		_source_retour_statistiques = ""
+
+func lire_source_retour_statistiques() -> String:
+	return _source_retour_statistiques
+
+func reinitialiser_source_retour_statistiques() -> void:
+	_source_retour_statistiques = ""
 
 # ########
 # Score

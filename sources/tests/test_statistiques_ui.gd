@@ -9,6 +9,7 @@ const SCENE_CARTE_MODE = preload(DOSSIER + "carte_mode.tscn")
 const SCENE_CARTE_PLATEAU = preload(DOSSIER + "carte_plateau.tscn")
 const RACINE_TEST := "tests/test_statistiques_ui"
 const ICONES := "res://art/ui/icons/grades/"
+const SCENE_TOP_SCORE := "res://scenes/menu_principal/scores/scores.tscn"
 
 class FauxPartage:
 	extends Node
@@ -29,6 +30,7 @@ var sauvegarde_joueur_initiale: Dictionary
 var fichier_sauvegarde_initial: String
 var configuration_initiale: Dictionary
 var liste_des_scores_initiale: Array
+var source_retour_initiale: String
 
 func _donnees_joueur() -> Dictionary:
 	return {
@@ -83,6 +85,8 @@ func before_each() -> void:
 	fichier_sauvegarde_initial = SauvegardeBddJoueursService.fichier_sauvegarde
 	configuration_initiale = SauvegardeConfigurationService.configuration_du_jeu.duplicate(true)
 	liste_des_scores_initiale = SauvegardeTableauDesScoresService.liste_des_scores.duplicate(true)
+	source_retour_initiale = StatsService.lire_source_retour_statistiques()
+	StatsService.reinitialiser_source_retour_statistiques()
 	SauvegardeConfigurationService.configuration_du_jeu["date_debut_campagne"] = "2020-01-01 00:00:00"
 	SauvegardeTableauDesScoresService.liste_des_scores = [
 		{"nom": "Joueur Test", "rang": 1, "score": 1000, "score_txt": "1.000"}
@@ -97,6 +101,7 @@ func after_each() -> void:
 	SauvegardeBddJoueursService.fichier_sauvegarde = fichier_sauvegarde_initial
 	SauvegardeConfigurationService.configuration_du_jeu = configuration_initiale
 	SauvegardeTableauDesScoresService.liste_des_scores = liste_des_scores_initiale
+	StatsService.definir_source_retour_statistiques(source_retour_initiale)
 	FichiersJsonService.effacer_racine_utilisateur()
 	FichiersJsonService.reinitialiser_racine_utilisateur()
 
@@ -615,3 +620,13 @@ func test_retour_ramene_au_menu_principal_quand_la_campagne_est_terminee() -> vo
 
 	assert_not_null(get_tree().current_scene)
 	assert_eq(get_tree().current_scene.scene_file_path, "res://scenes/menu_principal/menu_principal.tscn")
+
+func test_retour_ramene_au_top_score_quand_l_ecran_vient_du_classement() -> void:
+	StatsService.definir_source_retour_statistiques(StatsService.SOURCE_RETOUR_TOP_SCORE)
+	var ecran := _ecran()
+
+	ecran.get_node("Scroll/Content/BoutonRetour").emit_signal("pressed")
+	await wait_process_frames(3)
+
+	assert_not_null(get_tree().current_scene)
+	assert_eq(get_tree().current_scene.scene_file_path, SCENE_TOP_SCORE)

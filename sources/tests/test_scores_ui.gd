@@ -1,19 +1,38 @@
 extends GutTest
 
 const SCENE_SCORES = preload("res://scenes/menu_principal/scores/scores.tscn")
+const SCENE_STATISTIQUES = "res://scenes/menu_principal/campagne/statistiques/statistiques.tscn"
+const RACINE_TEST := "tests/test_scores_ui"
 var espace_insecable := String.chr(0x00A0)
 
 var liste_des_scores_initiale: Array
+var liste_des_joueurs_initiale: Array
+var sauvegarde_joueur_initiale: Dictionary
+var fichier_sauvegarde_initial: String
+var source_retour_initiale: String
 var _avertissements_de_casse := 0
 
 func before_each() -> void:
+	FichiersJsonService.definir_racine_utilisateur(RACINE_TEST)
+	FichiersJsonService.effacer_racine_utilisateur()
 	liste_des_scores_initiale = SauvegardeTableauDesScoresService.liste_des_scores.duplicate(true)
+	liste_des_joueurs_initiale = SauvegardeListeJoueursService.liste_des_joueurs.duplicate(true)
+	sauvegarde_joueur_initiale = SauvegardeBddJoueursService._sauvegarde_joueur.duplicate(true)
+	fichier_sauvegarde_initial = SauvegardeBddJoueursService.fichier_sauvegarde
+	source_retour_initiale = StatsService.lire_source_retour_statistiques()
+	StatsService.reinitialiser_source_retour_statistiques()
 
 func after_each() -> void:
 	var scene_courante := get_tree().current_scene
 	if scene_courante != null:
 		scene_courante.queue_free()
 	SauvegardeTableauDesScoresService.liste_des_scores = liste_des_scores_initiale
+	SauvegardeListeJoueursService.liste_des_joueurs = liste_des_joueurs_initiale
+	SauvegardeBddJoueursService._sauvegarde_joueur = sauvegarde_joueur_initiale
+	SauvegardeBddJoueursService.fichier_sauvegarde = fichier_sauvegarde_initial
+	StatsService.definir_source_retour_statistiques(source_retour_initiale)
+	FichiersJsonService.effacer_racine_utilisateur()
+	FichiersJsonService.reinitialiser_racine_utilisateur()
 
 func _joueur(nom: String, rang: int, score: int) -> Dictionary:
 	return {
@@ -40,6 +59,18 @@ func _nom(ecran: Node, rang: int) -> String:
 
 func _score(ecran: Node, rang: int) -> String:
 	return _ligne(ecran, rang).get_node("Score").text
+
+func _preparer_joueur(nom: String, fichier: String) -> void:
+	SauvegardeListeJoueursService.liste_des_joueurs = [
+		{"indice": 0, "nom": nom, "fichier_sauvegarde": fichier}
+	]
+	FichiersJsonService.write_json_file(fichier, {
+		"nom": nom,
+		"campagne": {},
+		"nombre_de_parties": {},
+		"enregistrement_campagne": [],
+		"plateaux_libres": {}
+	})
 
 func test_les_medailles_se_chargent_sans_avertissement_de_casse() -> void:
 	_ecran_avec([_joueur("A", 1, 5), _joueur("B", 2, 4)])
@@ -144,11 +175,26 @@ func test_le_premier_est_mis_en_avant_avec_une_police_plus_grande() -> void:
 	assert_gt(_ligne(ecran, 1).get_node("Nom").get_theme_font_size("font_size"), _ligne(ecran, 2).get_node("Nom").get_theme_font_size("font_size"))
 	assert_gt(_ligne(ecran, 1).get_node("Score").get_theme_font_size("font_size"), _ligne(ecran, 2).get_node("Score").get_theme_font_size("font_size"))
 
-func test_le_classement_ne_capte_pas_les_clics() -> void:
+func test_le_classement_capte_les_clics_sur_les_lignes() -> void:
 	var ecran := _ecran_avec([_joueur("A", 1, 5)])
 
 	assert_eq(ecran.get_node("Classement").mouse_filter, Control.MOUSE_FILTER_IGNORE)
-	assert_eq(_ligne(ecran, 1).mouse_filter, Control.MOUSE_FILTER_IGNORE)
+	assert_eq(_ligne(ecran, 1).mouse_filter, Control.MOUSE_FILTER_STOP)
+
+func test_un_clic_sur_une_ligne_ouvre_les_statistiques_du_joueur() -> void:
+	_preparer_joueur("Alice", "test_scores_ui_alice.json")
+	var ecran := _ecran_avec([_joueur("Alice", 1, 500)])
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = true
+
+	_ligne(ecran, 1).emit_signal("gui_input", event)
+	await wait_process_frames(3)
+
+	assert_not_null(get_tree().current_scene)
+	assert_eq(get_tree().current_scene.scene_file_path, SCENE_STATISTIQUES)
+	assert_eq(SauvegardeBddJoueursService.lire_nom_joueur(), "Alice")
+	assert_eq(StatsService.lire_source_retour_statistiques(), StatsService.SOURCE_RETOUR_TOP_SCORE)
 
 func test_retour_charge_le_menu_principal() -> void:
 	var ecran := _ecran_avec([])

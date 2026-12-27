@@ -1,6 +1,9 @@
 extends Control
 
 const PREFIXE_CAMPAGNE_TEST := "[test]"
+const SCENE_MENU_PRINCIPAL := "res://scenes/menu_principal/menu_principal.tscn"
+const SCENE_CAMPAGNE := "res://scenes/menu_principal/campagne/campagne.tscn"
+const SCENE_TOP_SCORE := "res://scenes/menu_principal/scores/scores.tscn"
 
 func _ready():
 	$PanneauPartagePerformances/PartagePerformancesAPI.partage_echoue.connect(_on_partage_echoue)
@@ -43,12 +46,19 @@ func _on_panneau_partage_performances_fermer() -> void:
 func _on_bouton_retour_pressed() -> void:
 	AudioService.son_menu_click()
 	VibrationService.vibration_click()
+	get_tree().change_scene_to_file(_retourner_scene_de_retour())
+
+func _retourner_scene_de_retour() -> String:
+	var source_retour := StatsService.lire_source_retour_statistiques()
+	if source_retour == StatsService.SOURCE_RETOUR_TOP_SCORE:
+		return SCENE_TOP_SCORE
+	if source_retour == StatsService.SOURCE_RETOUR_ECRAN_DE_JEU:
+		return SCENE_CAMPAGNE
+	if source_retour == StatsService.SOURCE_RETOUR_MENU_PRINCIPAL:
+		return SCENE_MENU_PRINCIPAL
 	if ProgressionCampagneService.la_campagne_est_terminee():
-		# Retour au menu principal
-		get_tree().change_scene_to_file("res://scenes/menu_principal/menu_principal.tscn")
-	else:
-		# Retour au menu de campagne
-		get_tree().change_scene_to_file("res://scenes/menu_principal/campagne/campagne.tscn")
+		return SCENE_MENU_PRINCIPAL
+	return SCENE_CAMPAGNE
 
 func _on_bouton_partager_pressed() -> void:
 	if OS.has_feature("android"):

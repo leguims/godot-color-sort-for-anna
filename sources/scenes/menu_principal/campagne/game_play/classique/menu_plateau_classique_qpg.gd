@@ -206,6 +206,7 @@ func _on_bouton_menu_principal_pressed() -> void:
 func _on_bouton_statistiques_pressed() -> void:
 	AudioService.son_menu_click()
 	VibrationService.vibration_click()
+	StatsService.definir_source_retour_statistiques(StatsService.SOURCE_RETOUR_ECRAN_DE_JEU)
 	get_tree().change_scene_to_file("res://scenes/menu_principal/campagne/statistiques/statistiques.tscn")
 
 func _on_bouton_commencer_pressed() -> void:
