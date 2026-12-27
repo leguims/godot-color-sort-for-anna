@@ -144,11 +144,25 @@ func test_le_premier_est_mis_en_avant_avec_une_police_plus_grande() -> void:
 	assert_gt(_ligne(ecran, 1).get_node("Nom").get_theme_font_size("font_size"), _ligne(ecran, 2).get_node("Nom").get_theme_font_size("font_size"))
 	assert_gt(_ligne(ecran, 1).get_node("Score").get_theme_font_size("font_size"), _ligne(ecran, 2).get_node("Score").get_theme_font_size("font_size"))
 
-func test_le_classement_ne_capte_pas_les_clics() -> void:
+func test_seules_les_lignes_occupees_sont_cliquables() -> void:
 	var ecran := _ecran_avec([_joueur("A", 1, 5)])
 
 	assert_eq(ecran.get_node("Classement").mouse_filter, Control.MOUSE_FILTER_IGNORE)
-	assert_eq(_ligne(ecran, 1).mouse_filter, Control.MOUSE_FILTER_IGNORE)
+	for rang in range(1, 6):
+		var ligne: Button = _ligne(ecran, rang)
+		assert_eq(ligne.mouse_filter, Control.MOUSE_FILTER_STOP)
+		assert_eq(ligne.disabled, rang != 1)
+		assert_eq(ligne.get_node("Nom").mouse_filter, Control.MOUSE_FILTER_IGNORE)
+		assert_eq(ligne.get_node("Score").mouse_filter, Control.MOUSE_FILTER_IGNORE)
+
+func test_un_joueur_inexistant_ne_quitte_pas_le_classement() -> void:
+	var ecran := _ecran_avec([_joueur("Joueur inexistant", 1, 5)])
+	StatsService.depuis_scores = false
+
+	_ligne(ecran, 1).emit_signal("pressed")
+
+	assert_false(StatsService.depuis_scores)
+	assert_null(get_tree().current_scene)
 
 func test_retour_charge_le_menu_principal() -> void:
 	var ecran := _ecran_avec([])

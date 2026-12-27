@@ -2,7 +2,11 @@ extends Control
 
 const PREFIXE_CAMPAGNE_TEST := "[test]"
 
+var _depuis_scores := false
+
 func _ready():
+	_depuis_scores = StatsService.depuis_scores
+	StatsService.depuis_scores = false
 	$PanneauPartagePerformances/PartagePerformancesAPI.partage_echoue.connect(_on_partage_echoue)
 	theme_medaille()
 	score()
@@ -43,7 +47,9 @@ func _on_panneau_partage_performances_fermer() -> void:
 func _on_bouton_retour_pressed() -> void:
 	AudioService.son_menu_click()
 	VibrationService.vibration_click()
-	if ProgressionCampagneService.la_campagne_est_terminee():
+	if _depuis_scores:
+		get_tree().change_scene_to_file("res://scenes/menu_principal/scores/scores.tscn")
+	elif ProgressionCampagneService.la_campagne_est_terminee():
 		# Retour au menu principal
 		get_tree().change_scene_to_file("res://scenes/menu_principal/menu_principal.tscn")
 	else:

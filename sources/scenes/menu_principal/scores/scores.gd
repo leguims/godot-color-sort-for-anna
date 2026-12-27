@@ -19,6 +19,8 @@ func _ready() -> void:
 		"res://art/ui/scores/medaille_rang_4_58x58.png",
 		"res://art/ui/scores/medaille_rang_5_58x58.png"
 	]
+	for ligne in parent_id:
+		ligne.pressed.connect(_on_ligne_pressed.bind(ligne))
 	_build_ranking(SauvegardeTableauDesScoresService.retourner_classement())
 
 func _build_ranking(classement: Array) -> void:
@@ -29,7 +31,7 @@ func _build_ranking(classement: Array) -> void:
 		_build_row(index, visual_rank, item)
 
 func _build_row(index: int, rank: int, item: Dictionary) -> void:
-	var parent : Control = parent_id[index]
+	var parent : Button = parent_id[index]
 
 	# Personnaliser la medaille
 	var medaille : TextureRect = parent.get_node('Medaille')
@@ -39,12 +41,21 @@ func _build_row(index: int, rank: int, item: Dictionary) -> void:
 	# Personnaliser le nom
 	var nom : Label = parent.get_node('Nom')
 	var nom_joueur : String = str(item.get("nom", ""))
-	nom_joueur = _format_name(nom_joueur)
-	nom.text = nom_joueur
+	parent.set_meta("nom_joueur", nom_joueur)
+	parent.disabled = nom_joueur.is_empty()
+	nom.text = _format_name(nom_joueur)
 
 	# Personnaliser le score (0x00A0 = no break space)
 	var score : Label = parent.get_node('Score')
 	score.text = item.get("score_txt", "").replace(".", String.chr(0x00A0))
+
+func _on_ligne_pressed(ligne: Button) -> void:
+	var nom_joueur: String = ligne.get_meta("nom_joueur")
+	if ProgressionCampagneService.choisir_le_joueur_pour_la_campagne(nom_joueur):
+		AudioService.son_menu_click()
+		VibrationService.vibration_click()
+		StatsService.depuis_scores = true
+		get_tree().change_scene_to_file("res://scenes/menu_principal/campagne/statistiques/statistiques.tscn")
 
 func _format_name(nom_joueur: String) -> String:
 	if len(nom_joueur) > 8:

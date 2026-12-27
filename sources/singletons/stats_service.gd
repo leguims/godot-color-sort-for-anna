@@ -1,5 +1,7 @@
 extends Node
 
+var depuis_scores := false
+
 #func _ready() -> void:
 	## Utile pour les tests de la page.
 	##ProgressionCampagneService.choisir_le_joueur_pour_la_campagne("Alain Konu")
