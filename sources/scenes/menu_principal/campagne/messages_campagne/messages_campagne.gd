@@ -22,6 +22,7 @@ func _on_progression_campagne_service_fin_campagne() -> void:
 func _on_bouton_statistiques_pressed() -> void:
 	AudioService.son_menu_click()
 	VibrationService.vibration_click()
+	StatsService.definir_scene_retour_statistiques(StatsService.RETOUR_ECRAN_DE_JEU)
 	get_tree().change_scene_to_file("res://scenes/menu_principal/campagne/statistiques/statistiques.tscn")
 
 # ###### SIGNAUX##########
@@ -47,6 +48,8 @@ func _on_panneau_victoire_niveau_continuer() -> void:
 func _on_panneau_victoire_campagne_continuer() -> void:
 	$Centrer.hide()
 	$Centrer/PanneauVictoireCampagne.hide()
+	# La campagne est terminée, on retourne au menu principal apres les statistiques
+	StatsService.definir_scene_retour_statistiques(StatsService.RETOUR_MENU_PRINCIPAL)
 	get_tree().change_scene_to_file("res://scenes/menu_principal/campagne/statistiques/statistiques.tscn")
 	LogService.log_debug("[messages_campagne] emission signal : score_continuer")
 	score_continuer.emit()

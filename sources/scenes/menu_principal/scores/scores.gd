@@ -54,7 +54,7 @@ func _on_ligne_pressed(ligne: Button) -> void:
 	if ProgressionCampagneService.choisir_le_joueur_pour_la_campagne(nom_joueur):
 		AudioService.son_menu_click()
 		VibrationService.vibration_click()
-		StatsService.depuis_scores = true
+		StatsService.definir_scene_retour_statistiques(StatsService.RETOUR_TOP_SCORE)
 		get_tree().change_scene_to_file("res://scenes/menu_principal/campagne/statistiques/statistiques.tscn")
 
 func _format_name(nom_joueur: String) -> String:
