@@ -2,6 +2,7 @@ extends GutTest
 
 const DOSSIER := "res://scenes/menu_principal/campagne/statistiques/"
 const SCENE_STATISTIQUES = preload(DOSSIER + "statistiques.tscn")
+const SCENE_SCORES = preload("res://scenes/menu_principal/scores/scores.tscn")
 const SCENE_CARTE_SCORE = preload(DOSSIER + "carte_score.tscn")
 const SCENE_CARTE_CAMPAGNE = preload(DOSSIER + "carte_campagne.tscn")
 const SCENE_CARTE_NIVEAU = preload(DOSSIER + "carte_niveau.tscn")
@@ -29,6 +30,7 @@ var sauvegarde_joueur_initiale: Dictionary
 var fichier_sauvegarde_initial: String
 var configuration_initiale: Dictionary
 var liste_des_scores_initiale: Array
+var liste_des_joueurs_initiale: Array
 
 func _donnees_joueur() -> Dictionary:
 	return {
@@ -83,6 +85,8 @@ func before_each() -> void:
 	fichier_sauvegarde_initial = SauvegardeBddJoueursService.fichier_sauvegarde
 	configuration_initiale = SauvegardeConfigurationService.configuration_du_jeu.duplicate(true)
 	liste_des_scores_initiale = SauvegardeTableauDesScoresService.liste_des_scores.duplicate(true)
+	liste_des_joueurs_initiale = SauvegardeListeJoueursService.liste_des_joueurs.duplicate(true)
+	StatsService.depuis_scores = false
 	SauvegardeConfigurationService.configuration_du_jeu["date_debut_campagne"] = "2020-01-01 00:00:00"
 	SauvegardeTableauDesScoresService.liste_des_scores = [
 		{"nom": "Joueur Test", "rang": 1, "score": 1000, "score_txt": "1.000"}
@@ -97,6 +101,8 @@ func after_each() -> void:
 	SauvegardeBddJoueursService.fichier_sauvegarde = fichier_sauvegarde_initial
 	SauvegardeConfigurationService.configuration_du_jeu = configuration_initiale
 	SauvegardeTableauDesScoresService.liste_des_scores = liste_des_scores_initiale
+	SauvegardeListeJoueursService.liste_des_joueurs = liste_des_joueurs_initiale
+	StatsService.depuis_scores = false
 	FichiersJsonService.effacer_racine_utilisateur()
 	FichiersJsonService.reinitialiser_racine_utilisateur()
 
@@ -615,3 +621,35 @@ func test_retour_ramene_au_menu_principal_quand_la_campagne_est_terminee() -> vo
 
 	assert_not_null(get_tree().current_scene)
 	assert_eq(get_tree().current_scene.scene_file_path, "res://scenes/menu_principal/menu_principal.tscn")
+
+func test_les_lignes_du_classement_ouvrent_les_statistiques_du_bon_joueur_et_y_retournent() -> void:
+	var noms := ["Premier Joueur", "Deuxieme Joueur", "Troisieme Joueur", "Quatrieme Joueur", "Cinquieme Joueur"]
+	SauvegardeListeJoueursService.liste_des_joueurs = []
+	SauvegardeTableauDesScoresService.liste_des_scores = []
+	for index in range(noms.size()):
+		var nom: String = noms[index]
+		var fichier := "joueur_%d.json" % index
+		var donnees := _donnees_joueur()
+		donnees["nom"] = nom
+		if index % 2 == 0:
+			donnees["campagne"] = {}
+		FichiersJsonService.write_json_file(fichier, donnees)
+		SauvegardeListeJoueursService.liste_des_joueurs.append({"nom": nom, "fichier_sauvegarde": fichier})
+		SauvegardeTableauDesScoresService.liste_des_scores.append(
+			{"nom": nom, "rang": index + 1, "score": 1000 - index, "score_txt": "1000"})
+
+	var scores: Control = add_child_autofree(SCENE_SCORES.instantiate())
+	for index in range(noms.size()):
+		var carte := "Top1" if index == 0 else "TopN"
+		scores.get_node("Classement/%s/Top%d" % [carte, index + 1]).emit_signal("pressed")
+		await wait_process_frames(3)
+
+		var statistiques := get_tree().current_scene
+		assert_eq(statistiques.scene_file_path, DOSSIER + "statistiques.tscn")
+		assert_eq(statistiques.get_node("Scroll/Content/Score/GradeIdentite/PlayerName").text, noms[index])
+		assert_false(StatsService.depuis_scores)
+		statistiques.get_node("Scroll/Content/BoutonRetour").emit_signal("pressed")
+		await wait_process_frames(3)
+
+		scores = get_tree().current_scene
+		assert_eq(scores.scene_file_path, "res://scenes/menu_principal/scores/scores.tscn")

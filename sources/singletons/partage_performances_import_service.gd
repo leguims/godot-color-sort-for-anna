@@ -4,7 +4,6 @@ signal partage_fichier_valide(donnees: Dictionary)
 
 const API_SCRIPT := preload("res://scenes/menu_principal/campagne/partage_performances/partage_performances_api.gd")
 const MENU_PRINCIPAL_PATH := "res://scenes/menu_principal/menu_principal.tscn"
-const STATISTIQUES_PATH := "res://scenes/menu_principal/campagne/statistiques/statistiques.tscn"
 const MESSAGE_ERREUR_IMPORT := "Erreur sur import de fichier JSON, aucune action."
 const TYPES_MIME_AUTORISES := ["application/json", "text/json", "text/plain", "application/octet-stream"]
 
@@ -114,7 +113,9 @@ func accepter_import() -> void:
 	if not _api.call("marquer_campagne_comme_partagee", donnees_importees):
 		LogService.log_erreur("Impossible de marquer la campagne importée comme déjà partagée.")
 	_liberer_import()
-	var erreur_changement := get_tree().change_scene_to_file(STATISTIQUES_PATH)
+	# Retour sur le menu principal apres l'import
+	StatsService.definir_scene_retour_statistiques(StatsService.RETOUR_MENU_PRINCIPAL)
+	var erreur_changement := get_tree().change_scene_to_file("res://scenes/menu_principal/campagne/statistiques/statistiques.tscn")
 	if erreur_changement != OK:
 		LogService.log_erreur("Erreur sur import de fichier JSON, impossible d'afficher les statistiques.")
 

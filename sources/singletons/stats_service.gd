@@ -1,10 +1,31 @@
 extends Node
 
+const RETOUR_MENU_PRINCIPAL := "res://scenes/menu_principal/menu_principal.tscn"
+const RETOUR_ECRAN_DE_JEU := "res://scenes/menu_principal/campagne/campagne.tscn"
+const RETOUR_TOP_SCORE := "res://scenes/menu_principal/scores/scores.tscn"
+
+var _scene_retour_statistiques := ""
+
 #func _ready() -> void:
 	## Utile pour les tests de la page.
 	##ProgressionCampagneService.choisir_le_joueur_pour_la_campagne("Alain Konu")
 	#ProgressionCampagneService.choisir_le_joueur_pour_la_campagne("toto")
 	##ProgressionCampagneService.choisir_le_joueur_pour_la_campagne("Anna")
+
+# Gere la source de retour des statistiques
+func definir_scene_retour_statistiques(source: String) -> void:
+	if source == RETOUR_MENU_PRINCIPAL \
+		or source == RETOUR_ECRAN_DE_JEU \
+		or source == RETOUR_TOP_SCORE:
+		_scene_retour_statistiques = source
+	else:
+		reinitialiser_scene_retour_statistiques()
+
+func retourner_scene_de_retour() -> String:
+	return _scene_retour_statistiques
+
+func reinitialiser_scene_retour_statistiques() -> void:
+	_scene_retour_statistiques = ""
 
 # ########
 # Score
