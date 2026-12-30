@@ -1,0 +1,68 @@
+Demander à publier en production
+================================
+
+ - Presentez-nous votre test fermé
+	- Recherche de testeurs:
+		J'ai trouvé des testeurs exclusivement dans mon entourage personnel et professionnel. J'ai fait une liste de testeurs de 15 personnes. Mais atteindre les 12 personnes actives n'a pas été simple, car des personnes n'ont finalement pas donné de suites aux tests.
+
+	- Engagement des testeurs:
+		Les testeurs ont testé convenablement mon application. Sauf ceux qui n'ont pas du tout installé l'application, les autres ont joué le jeu et ont fait l'effort de rédiger un compte-rendu spontané des améliorations à réaliser.
+		
+		Après leur compte-rendu spontanné, je leur ai soumis un questionnaire "Google Forms" plus orienté pour mesurer ce qui avait été remarquable dans la réalisation du jeu et les éléments passés inapercus.
+		
+		À la fin du formulaire, j'ai listé toutes les idées que j'avais et toutes leur propositions. Je leur ai demandé de donner à chaque idée une note de valeur afin d'en prioriser la réalisation. Il y avait un total de 32 idées d'évolutions. C'est sur la base de ce classement que j'ai choisi mes 12 évolutions pour la dernière livraison de binaire.
+		
+		REEL : Les testeurs ont testé et rédigé un compte-rendu spontané des améliorations à réaliser. Je leur ai soumis un "Google Forms" pour mesurer ce qui avait été remarquable ou inaperçu. Ils ont réalisé un classement parmi 32 idées/propositions qui m'a orienté sur les 12 évolutions de la dernière livraison.
+	
+	- Résumé des commentaires:
+		Les testeurs ont trouvé le jeu amusant, mais certains joueurs (du 3eme age) ont eu besoin que je leur explique le fonctionnement pour se lancer. Mais après ces explications, ils ont été autonomes.
+		Une mécanique de jeu a frustré des joueurs et une proposition d'amélioration a été faite. Je l'ai aujourd'hui réalisée.
+		J'ai été heureux que ces testeurs consacrent du temps à m'aider à améliorer le jeu et leur propositions étaient très pertinentes. Ils m'ont apporté beaucoup avec leur différence de regard.
+		
+		Voici les résultats de mon questionnaire : https://docs.google.com/forms/d/1KNPKcXyQ6c4fEffzL5lTb5pTlJuc6ZvkkMd51GzMsJw/viewanalytics?usp=forms_home&ths=true
+
+ - A propos de votre appli/jeu
+	- Public cible :
+		Ce jeu s'adresse à tous les ages, car c'est un jeu de jetons et de couleurs. Cependant, je pense qu'il est compréhensible pour un enfant à partir de 7 ans.
+	
+	- Originalité du Jeu :
+		Ce jeu est directement inspiré de "Color Wood Sort" pour les mécaniques. Il s'en démarque, car j'ai la volonté de le rendre jouable hors ligne, sans publicité et gratuitement. De plus, ce jeu permet d'avoir plusieurs comptes sur un même téléphone/tablette. Il est donc adapté pour un parent qui partage son téléphone avec ses enfants. Chacun fait sa partie avec sa propre sauvegarde. Ce jeu peut s'avérer assez challengeant dans ses niveaux elevés.
+	
+	- Activité:
+		Cela dépendra de ma disponibilité pour réaliser les developpements, des idées d'améliorations et du succès auprès des joueurs. Mais je pense que je pourrais sortir une version tous les 2 mois.
+
+ - Capacité à passer en production
+	- Modifications:
+		Entre la premiere version fermée (V0.3.0) et la dernière version proposée (V0.3.2), j'ai déjà livré 3 versions. J'ai réalisé 12 corrections liées aux demandes des testeurs et la priorité qu'ils avaient attribué. En voici la liste:
+			- Ajouter une option pour activer/désactiver la musique
+			- Ajouter une option pour activer/désactiver les vibrations
+			- Annuler la sélection de pile lors d'un pointage sur le fond d'écran
+			- Ajouter une option pour activer/désactiver les bruitages
+			- Au commencement d'une partie, permettre à l'utilisateur de choisir la longueur de son partie.
+			- Lors d'un abandon, ne pas rejouer le même plateau abandonné, mais proposer un autre plateau de même difficulté.
+			- Améliorer la précision de l'avancement dans la partie (pour que le joueur sache quand il termine la partie)
+			- La sélection ne met en surbrillance que les jetons concernés et pas la pile complète
+			- Après une résolution ou abandon, représenter la variation du score avec sa composante "taux de réussite" et "temps de résolution" pour que le joueur comprenne les ressorts d'amélioration du score.
+			- Prévoir des musiques différentes selon l'avancement dans la partie. (avec des tensions musicales croissantes)
+			- Ajouter des points spécifiques à la réussite d'une partie dans le score. Car terminer une partie necessite de la perseverance.
+			- En jeu, représenter les jetons contigus identiques comme "soudés".
+		
+		Ces modifications sont graphiques, de configuration, sonores et aussi sur la mécanique de jeu et l'amélioration de l'expérience.
+		
+		J'ai fondamentalement changé le système de sauvegarde pour préparer une fonctionnalité à venir et présenter des statistiques de jeu au joueur. Taux de réussite par difficulté, temps de résolution, points gagnés ... le but est aussi de promouvoir l'aspect compétitif pour les joueurs que cela interesse.
+		
+		J'ai aussi réalisé un correction sur la version "V0.3.1" pour gerer le changement de version sur les fichiers de sauvegardes. Ils ont changé de structure et je n'avais pas anticipé un comportement dans mes tests unitaires. J'ai constaté le bug sur mon propre téléphone et corrigé en urgence avant que les testeurs aient téléchargé la version. C'est ainsi que la version V0.3.2 est arrivée.
+		
+		REEL : Voici les evolutions:
+					- (dés)activer la musique, les vibrations et les bruitages
+					- Annuler la sélection
+					- Choisir la longueur de son partie.
+					- Améliorer l'avancement, les graphismes et la compréhension du score
+					- Plus de musiques
+					- Gerer le changement de version
+
+	- Prêt à passer ne production:
+		Le jeu est prêt pour la production car il offre une expérience aboutie. La finition du jeu est propre, bien que triviale dans sa réalisation. Il ne présente aucun bug bloquant. Les fonctionnalités actuelles sont suffisante pour s'amuser. Les idées d'évolutions augmenteront son intéret, mais ne sont pas indispensables.
+		Le jeu a besoin de joueurs et d'idées afin de le faire évoluer. J'ai mis en place un "email + groupe whatsapp" pour pouvoir communiquer avec les joueurs. Actuellement, cette structuration n'est pas exploitée pleinement, car mes contacts sont proches, mais tout est prêt.
+		
+		REEL : Le jeu est prêt pour la production car il offre une expérience aboutie. La finition du jeu est propre. Aucun bug bloquant. Les fonctionnalités actuelles sont suffisante pour s'amuser.

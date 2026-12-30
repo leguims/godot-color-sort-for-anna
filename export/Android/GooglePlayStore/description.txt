@@ -1,0 +1,22 @@
+Nom :
+=====
+Range les couleurs pour Anna
+
+
+Brève description :
+===================
+Range les couleurs pour Anna - Pas de publicité - Pas de connexion requise
+
+
+Description complète :
+======================
+Jeu inspiré par "ColorWoodSort" sur ANDROID. Cette version est plus simpliste, sans publicité et sans téléchargement.
+
+Vous devez rassembler les jetons de même couleurs dans une même pile pour l'amour d'Anna, la femme merveilleuse et enchanteresse la plus aimable que la Terre n'ait jamais portée.
+
+Les règles de déplacement des jetons sont très simples, mais la complexité augmente selon votre réussite.
+
+Le jeu est :
+- Gratuit
+- Sans publicité
+- Sans connexion requise
