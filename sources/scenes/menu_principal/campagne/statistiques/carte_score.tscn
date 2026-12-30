@@ -31,12 +31,12 @@ corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tip"]
-bg_color = Color(1, 0.972549, 0.929412, 1)
+bg_color = Color(0.98039216, 0.92156863, 0.84313726, 1)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.937255, 0.768627, 0.623529, 1)
+border_color = Color(0.8745098, 0.5019608, 0, 1)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
@@ -355,24 +355,128 @@ theme_override_font_sizes/font_size = 20
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Tips" type="Panel" parent="."]
+[node name="TipsRapidite" type="Panel" parent="." unique_id=320223789]
 visible = false
 layout_mode = 0
-offset_left = 18.0
+offset_left = 13.0
 offset_top = 112.0
-offset_right = 84.0
+offset_right = 79.0
 offset_bottom = 138.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_tip")
 
-[node name="Valeur" type="Label" parent="Tips"]
+[node name="Valeur" type="Label" parent="TipsRapidite" unique_id=2086163662]
 layout_mode = 0
-offset_left = 8.0
-offset_top = 2.0
-offset_right = 58.0
-offset_bottom = 24.0
+offset_top = 1.0
+offset_right = 65.0
+offset_bottom = 26.0
 theme_override_colors/font_color = Color(0.392157, 0.243137, 0.121569, 1)
 theme_override_fonts/font = ExtResource("2_sriur")
 theme_override_font_sizes/font_size = 14
+text = "9 999 999"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="TipsReussite" type="Panel" parent="." unique_id=1543132495]
+visible = false
+layout_mode = 0
+offset_left = 81.0
+offset_top = 112.0
+offset_right = 147.0
+offset_bottom = 138.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_tip")
+
+[node name="Valeur" type="Label" parent="TipsReussite" unique_id=947597529]
+layout_mode = 0
+offset_top = 1.0
+offset_right = 65.0
+offset_bottom = 26.0
+theme_override_colors/font_color = Color(0.392157, 0.243137, 0.121569, 1)
+theme_override_fonts/font = ExtResource("2_sriur")
+theme_override_font_sizes/font_size = 14
+text = "9 999 999"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TipsNiveau" type="Panel" parent="." unique_id=2091466803]
+visible = false
+layout_mode = 0
+offset_left = 149.0
+offset_top = 112.0
+offset_right = 215.0
+offset_bottom = 138.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_tip")
+
+[node name="Valeur" type="Label" parent="TipsNiveau" unique_id=1082722144]
+layout_mode = 0
+offset_top = 1.0
+offset_right = 65.0
+offset_bottom = 26.0
+theme_override_colors/font_color = Color(0.392157, 0.243137, 0.121569, 1)
+theme_override_fonts/font = ExtResource("2_sriur")
+theme_override_font_sizes/font_size = 14
+text = "9 999 999"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TipsParfait" type="Panel" parent="." unique_id=1787145033]
+visible = false
+layout_mode = 0
+offset_left = 217.0
+offset_top = 112.0
+offset_right = 283.0
+offset_bottom = 138.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_tip")
+
+[node name="Valeur" type="Label" parent="TipsParfait" unique_id=955587550]
+layout_mode = 0
+offset_top = 1.0
+offset_right = 65.0
+offset_bottom = 26.0
+theme_override_colors/font_color = Color(0.392157, 0.243137, 0.121569, 1)
+theme_override_fonts/font = ExtResource("2_sriur")
+theme_override_font_sizes/font_size = 14
+text = "9 999 999"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TipsCampagne" type="Panel" parent="." unique_id=651902926]
+visible = false
+layout_mode = 0
+offset_left = 286.0
+offset_top = 112.0
+offset_right = 352.0
+offset_bottom = 138.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_tip")
+
+[node name="Valeur" type="Label" parent="TipsCampagne" unique_id=2064052034]
+layout_mode = 0
+offset_top = 1.0
+offset_right = 65.0
+offset_bottom = 26.0
+theme_override_colors/font_color = Color(0.392157, 0.243137, 0.121569, 1)
+theme_override_fonts/font = ExtResource("2_sriur")
+theme_override_font_sizes/font_size = 14
+text = "9 999 999"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[connection signal="gui_input" from="Rapidite" to="." method="_on_rapidite_gui_input"]
+[connection signal="mouse_entered" from="Rapidite" to="." method="_on_rapidite_mouse_entered"]
+[connection signal="mouse_exited" from="Rapidite" to="." method="_on_rapidite_mouse_exited"]
+[connection signal="gui_input" from="Reussite" to="." method="_on_reussite_gui_input"]
+[connection signal="mouse_entered" from="Reussite" to="." method="_on_reussite_mouse_entered"]
+[connection signal="mouse_exited" from="Reussite" to="." method="_on_reussite_mouse_exited"]
+[connection signal="gui_input" from="Niveau" to="." method="_on_niveau_gui_input"]
+[connection signal="mouse_entered" from="Niveau" to="." method="_on_niveau_mouse_entered"]
+[connection signal="mouse_exited" from="Niveau" to="." method="_on_niveau_mouse_exited"]
+[connection signal="gui_input" from="Parfait" to="." method="_on_parfait_gui_input"]
+[connection signal="mouse_entered" from="Parfait" to="." method="_on_parfait_mouse_entered"]
+[connection signal="mouse_exited" from="Parfait" to="." method="_on_parfait_mouse_exited"]
+[connection signal="gui_input" from="Campagne" to="." method="_on_campagne_gui_input"]
+[connection signal="mouse_entered" from="Campagne" to="." method="_on_campagne_mouse_entered"]
+[connection signal="mouse_exited" from="Campagne" to="." method="_on_campagne_mouse_exited"]
