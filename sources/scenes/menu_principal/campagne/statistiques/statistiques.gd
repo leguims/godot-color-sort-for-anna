@@ -144,23 +144,31 @@ func score():
 
 	valeur = StatsService.score_pourcentage_rapidite()
 	valeur = str_arrondir_pourcentage(valeur)
-	ui_score.rapidite(valeur)
+	ui_score.rapidite_pourcentage(valeur)
 
 	valeur = StatsService.score_pourcentage_reussite()
 	valeur = str_arrondir_pourcentage(valeur)
-	ui_score.reussite(valeur)
+	ui_score.reussite_pourcentage(valeur)
 
 	valeur = StatsService.score_pourcentage_niveau()
 	valeur = str_arrondir_pourcentage(valeur)
-	ui_score.niveau(valeur)
+	ui_score.niveau_pourcentage(valeur)
 
 	valeur = StatsService.score_pourcentage_niveau_parfait()
 	valeur = str_arrondir_pourcentage(valeur)
-	ui_score.parfait(valeur)
+	ui_score.parfait_pourcentage(valeur)
 
 	valeur = StatsService.score_pourcentage_fin_campagne()
 	valeur = str_arrondir_pourcentage(valeur)
-	ui_score.campagne(valeur)
+	ui_score.campagne_pourcentage(valeur)
+
+	var detail_score: Dictionary = StatsService.detail_score_cumule()
+	ui_score.rapidite_absolu(str_score_absolu(detail_score.get("rapidite", 0)))
+	ui_score.reussite_absolu(str_score_absolu(detail_score.get("reussite", 0)))
+	ui_score.niveau_absolu(str_score_absolu(detail_score.get("niveau", 0)))
+	ui_score.parfait_absolu(str_score_absolu(detail_score.get("niveau_parfait", 0)))
+	var score_campagne: int = detail_score.get("campagne_reussite", 0) + detail_score.get("campagne_completion", 0)
+	ui_score.campagne_absolu(str_score_absolu(score_campagne))
 
 func campagne():
 	# Identifier le joueur
@@ -415,3 +423,6 @@ func str_arrondir_temps_en_s(temps: float) -> String:
 		var heure = floori(temps/3600.)
 		var mins = floori((temps - heure * 3600.) / 60.)
 		return str(heure) + 'h ' + str(mins) + 'min'
+
+func str_score_absolu(score: int) -> String:
+	return SauvegardeTableauDesScoresService.nombre_avec_separateur_de_milliers(score, '.').replace('.', ' ')

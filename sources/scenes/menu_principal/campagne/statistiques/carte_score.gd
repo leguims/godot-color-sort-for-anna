@@ -1,5 +1,8 @@
 extends Control
 
+func _ready() -> void:
+	pass
+
 func medaille(nom : String) -> void:
 	_couleur_fond(Color('fcebda'))
 	_couleur_lisere(Color('efc49f'))
@@ -45,11 +48,18 @@ func medaille(nom : String) -> void:
 
 func _couleur_fond(couleur : Color) -> void:
 	$Fond.get("theme_override_styles/panel").bg_color = couleur
+
 	$Rapidite/Fond.get("theme_override_styles/panel").bg_color = couleur
 	$Reussite/Fond.get("theme_override_styles/panel").bg_color = couleur
 	$Niveau/Fond.get("theme_override_styles/panel").bg_color = couleur
 	$Parfait/Fond.get("theme_override_styles/panel").bg_color = couleur
 	$Campagne/Fond.get("theme_override_styles/panel").bg_color = couleur
+
+	$TipsRapidite.get("theme_override_styles/panel").bg_color = couleur
+	$TipsReussite.get("theme_override_styles/panel").bg_color = couleur
+	$TipsNiveau.get("theme_override_styles/panel").bg_color = couleur
+	$TipsParfait.get("theme_override_styles/panel").bg_color = couleur
+	$TipsCampagne.get("theme_override_styles/panel").bg_color = couleur
 
 func _couleur_fond_sombre(couleur : Color) -> void:
 	$Rapidite/Fond.get("theme_override_styles/panel").bg_color = couleur
@@ -58,33 +68,60 @@ func _couleur_fond_sombre(couleur : Color) -> void:
 	$Parfait/Fond.get("theme_override_styles/panel").bg_color = couleur
 	$Campagne/Fond.get("theme_override_styles/panel").bg_color = couleur
 
+	$TipsRapidite.get("theme_override_styles/panel").bg_color = couleur
+	$TipsReussite.get("theme_override_styles/panel").bg_color = couleur
+	$TipsNiveau.get("theme_override_styles/panel").bg_color = couleur
+	$TipsParfait.get("theme_override_styles/panel").bg_color = couleur
+	$TipsCampagne.get("theme_override_styles/panel").bg_color = couleur
+
 func _couleur_lisere(couleur : Color) -> void:
 	$Fond.get("theme_override_styles/panel").border_color = couleur
 	$GradeIdentite/Separateur/Line.color = couleur
 	$Separateur.color = couleur
+
 	$Rapidite/Fond.get("theme_override_styles/panel").border_color = couleur
 	$Reussite/Fond.get("theme_override_styles/panel").border_color = couleur
 	$Niveau/Fond.get("theme_override_styles/panel").border_color = couleur
 	$Parfait/Fond.get("theme_override_styles/panel").border_color = couleur
 	$Campagne/Fond.get("theme_override_styles/panel").border_color = couleur
 
+	$TipsRapidite.get("theme_override_styles/panel").border_color = couleur
+	$TipsReussite.get("theme_override_styles/panel").border_color = couleur
+	$TipsNiveau.get("theme_override_styles/panel").border_color = couleur
+	$TipsParfait.get("theme_override_styles/panel").border_color = couleur
+	$TipsCampagne.get("theme_override_styles/panel").border_color = couleur
+
 func _couleur_texte_sombre(couleur : Color) -> void:
 	$GradeIdentite/NomGrade.add_theme_color_override("font_color", couleur)
 	$GradeIdentite/PlayerName.add_theme_color_override("font_color", couleur)
+
 	$Rapidite/Titre.add_theme_color_override("font_color", couleur)
 	$Reussite/Titre.add_theme_color_override("font_color", couleur)
 	$Niveau/Titre.add_theme_color_override("font_color", couleur)
 	$Parfait/Titre.add_theme_color_override("font_color", couleur)
 	$Campagne/Titre.add_theme_color_override("font_color", couleur)
 
+	$TipsRapidite/Valeur.add_theme_color_override("font_color", couleur)
+	$TipsReussite/Valeur.add_theme_color_override("font_color", couleur)
+	$TipsNiveau/Valeur.add_theme_color_override("font_color", couleur)
+	$TipsParfait/Valeur.add_theme_color_override("font_color", couleur)
+	$TipsCampagne/Valeur.add_theme_color_override("font_color", couleur)
+
 func _couleur_texte_clair(couleur : Color) -> void:
 	$Score/Valeur.add_theme_color_override("font_color", couleur)
 	$RepartitionDesPoints.add_theme_color_override("font_color", couleur)
+
 	$Rapidite/Valeur.add_theme_color_override("font_color", couleur)
 	$Reussite/Valeur.add_theme_color_override("font_color", couleur)
 	$Niveau/Valeur.add_theme_color_override("font_color", couleur)
 	$Parfait/Valeur.add_theme_color_override("font_color", couleur)
 	$Campagne/Valeur.add_theme_color_override("font_color", couleur)
+
+	$TipsRapidite/Valeur.add_theme_color_override("font_color", couleur)
+	$TipsReussite/Valeur.add_theme_color_override("font_color", couleur)
+	$TipsNiveau/Valeur.add_theme_color_override("font_color", couleur)
+	$TipsParfait/Valeur.add_theme_color_override("font_color", couleur)
+	$TipsCampagne/Valeur.add_theme_color_override("font_color", couleur)
 
 func _image_laurier(nom : String) -> void:
 	$Score/LaurierGauche.texture = load(nom)
@@ -102,17 +139,97 @@ func nom_joueur(nom : String) -> void:
 func score(valeur : String) -> void:
 	$Score/Valeur.text = valeur
 
-func rapidite(valeur : String) -> void:
+
+func rapidite_pourcentage(valeur : String) -> void:
 	$Rapidite/Valeur.text = valeur
 
-func reussite(valeur : String) -> void:
+func reussite_pourcentage(valeur : String) -> void:
 	$Reussite/Valeur.text = valeur
 
-func niveau(valeur : String) -> void:
+func niveau_pourcentage(valeur : String) -> void:
 	$Niveau/Valeur.text = valeur
 
-func parfait(valeur : String) -> void:
+func parfait_pourcentage(valeur : String) -> void:
 	$Parfait/Valeur.text = valeur
 
-func campagne(valeur : String) -> void:
+func campagne_pourcentage(valeur : String) -> void:
 	$Campagne/Valeur.text = valeur
+
+
+func rapidite_absolu(valeur : String) -> void:
+	$TipsRapidite/Valeur.text = valeur
+
+func reussite_absolu(valeur : String) -> void:
+	$TipsReussite/Valeur.text = valeur
+
+func niveau_absolu(valeur : String) -> void:
+	$TipsNiveau/Valeur.text = valeur
+
+func parfait_absolu(valeur : String) -> void:
+	$TipsParfait/Valeur.text = valeur
+
+func campagne_absolu(valeur : String) -> void:
+	$TipsCampagne/Valeur.text = valeur
+
+
+func _on_rapidite_gui_input(event: InputEvent) -> void:
+	_generique_gui_input($TipsRapidite, event)
+
+func _on_rapidite_mouse_entered() -> void:
+	$TipsRapidite.show()
+
+func _on_rapidite_mouse_exited() -> void:
+	$TipsRapidite.hide()
+
+
+func _on_reussite_gui_input(event: InputEvent) -> void:
+	_generique_gui_input($TipsReussite, event)
+
+func _on_reussite_mouse_entered() -> void:
+	$TipsReussite.show()
+
+func _on_reussite_mouse_exited() -> void:
+	$TipsReussite.hide()
+
+
+func _on_niveau_gui_input(event: InputEvent) -> void:
+	_generique_gui_input($TipsNiveau, event)
+
+func _on_niveau_mouse_entered() -> void:
+	$TipsNiveau.show()
+
+func _on_niveau_mouse_exited() -> void:
+	$TipsNiveau.hide()
+
+
+func _on_parfait_gui_input(event: InputEvent) -> void:
+	_generique_gui_input($TipsParfait, event)
+
+func _on_parfait_mouse_entered() -> void:
+	$TipsParfait.show()
+
+func _on_parfait_mouse_exited() -> void:
+	$TipsParfait.hide()
+
+
+func _on_campagne_gui_input(event: InputEvent) -> void:
+	_generique_gui_input($TipsCampagne, event)
+
+func _on_campagne_mouse_entered() -> void:
+	$TipsCampagne.show()
+
+func _on_campagne_mouse_exited() -> void:
+	$TipsCampagne.hide()
+
+
+func _generique_gui_input(node: Node, event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			node.show()
+		else:
+			node.hide()
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			node.show()
+		else:
+			node.hide()
